@@ -3,10 +3,24 @@ const fs=require('node:fs');
 const app=fs.readFileSync('Takeout-Check.html','utf8');
 const script=app.split('<script>')[1].split('</script>')[0];
 new Function(script);
-const {inspect,exampleData,zipIndex,csvFile,canonical}=new Function(script.split('const $=id=>')[0]+';return {inspect,exampleData,zipIndex,csvFile,canonical}')();
+const {inspect,exampleData,zipIndex,csvFile,canonical,preferredLanguage,copy,choices,draftText}=new Function(script.split('const $=id=>')[0]+';return {inspect,exampleData,zipIndex,csvFile,canonical,preferredLanguage,copy,choices,draftText}')();
 const media=(n,data='1234')=>new File([data],n);
 const when=(n,t=123)=>media(n,JSON.stringify({photoTakenTime:{timestamp:t}}));
 (async()=>{
+  for(const locale of ['de','de-DE','de-AT','de-CH'])assert.equal(preferredLanguage('',locale),2);
+  assert.equal(preferredLanguage('#de','zh'),2);
+  assert.equal(preferredLanguage('#en','de','/Takeout-Check-de.html'),0);
+  assert.equal(preferredLanguage('#zh','de'),1);
+  assert.equal(preferredLanguage('','en','/Takeout-Check-de%20(1).html'),2);
+  assert.equal(preferredLanguage('','fr'),0);
+  for(const group of [...Object.values(copy),...Object.values(choices).flat()]){
+    assert.equal(group.length,3);assert.ok(group.every(s=>typeof s==='string'&&s.trim()));
+  }
+  assert.equal(canonical('Takeout/Google Fotos/März/Bild.jpg'),'März/Bild.jpg');
+  const german=await inspect([media('März/Bild-bearbeitet.jpg'),when('März/Bild.jpg.json')],[]);
+  assert.equal(german.out[0].status,'edited');
+  assert.ok(draftText({outcome:1},'','Folder only',true).includes('Ergebnis: Ich habe eine Abweichung bestätigt'));
+  console.log('PASS · German locale, offline selection, Google Fotos, bearbeitet, feedback and translation coverage');
   const [f,z]=exampleData();
   const x=await inspect(f,z);
   console.log(JSON.stringify({...x,out:undefined}));

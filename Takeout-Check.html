@@ -84,10 +84,16 @@ th,td{padding:13px 12px 13px 0;border-bottom:1px solid var(--rule);overflow-wrap
 th{font-size:14px;color:var(--muted);font-weight:500}th:first-child{width:42%}th:last-child{width:26%}#more{margin-top:16px}
 @media(max-width:710px){.step{grid-template-columns:30px 1fr;gap:12px}.step>.actions,.step>button{grid-column:2;justify-self:start}.box .include{gap:18px}.stats{grid-template-columns:repeat(3,1fr)}.answers,.tabs{grid-template-columns:1fr}.intro{padding:28px 0 22px}.tools{gap:10px}.tools .actions{gap:16px}.tools #scan{min-width:108px}.lead{font-size:16px}th,td{font-size:13px;padding:10px 6px 10px 0}td.mono{font-size:12px}th:first-child{width:38%}th:last-child{width:28%}.sub,.include small{font-size:14px}.stat span{font-size:13px}}
 @media(max-width:410px){.stats{grid-template-columns:repeat(2,1fr)}nav{height:64px}.identity{letter-spacing:-1px;font-size:18px}#lang{font-size:13px;padding:5px 8px}.tools .actions{gap:12px}#scan{padding:10px 12px}.quiet{padding:4px 0}.tools{flex-wrap:wrap}}
+#lang{width:auto;min-width:97px;cursor:pointer}
+html:lang(de) .dir-pick{padding:0 14px}
+html:lang(de) :is(.stat span,summary,th,.sub,.lead,.pill,.include,details p){hyphens:auto;overflow-wrap:anywhere}
+.answers>*,.tabs>*,.stat,.step>*{min-width:0}
+.step>.dir-pick{min-width:136px}
+@media(max-width:600px){html:lang(de) .tools{flex-wrap:wrap}html:lang(de) .tools .actions{gap:10px 16px}html:lang(de) #feedback{padding-inline:12px}}
 </style>
 </head>
 <body>
-<header><nav><div class="identity"><svg class="mark" width="38" height="34" viewBox="0 0 42 36" fill="none" aria-hidden="true"><path d="M1 5h12V1H0v13h4V5Zm28-4v4h9v9h4V1H29ZM0 23h4v9h9v4H0V23Zm38 0h4v13H29v-4h9v-9Z" fill="currentColor"/><path d="M9 17.5 17.5 26 33 10.5" stroke="#ed4825" stroke-width="5.5"/></svg>Takeout Check</div><button type="button" id="lang">简体中文</button></nav></header>
+<header><nav><div class="identity"><svg class="mark" width="38" height="34" viewBox="0 0 42 36" fill="none" aria-hidden="true"><path d="M1 5h12V1H0v13h4V5Zm28-4v4h9v9h4V1H29ZM0 23h4v9h9v4H0V23Zm38 0h4v13H29v-4h9v-9Z" fill="currentColor"/><path d="M9 17.5 17.5 26 33 10.5" stroke="#ed4825" stroke-width="5.5"/></svg>Takeout Check</div><select id="lang" aria-label="Language"><option lang="en" value="en">English</option><option lang="zh-CN" value="zh">简体中文</option><option lang="de" value="de">Deutsch</option></select></nav></header>
 <main>
 <section class="intro">
 <div class="kicker" data-t="tag"></div><h1 data-t="title">Check an export</h1><p class="lead" data-t="intro"></p>
@@ -136,51 +142,102 @@ th{font-size:14px;color:var(--muted);font-weight:500}th:first-child{width:42%}th
 <script>
 'use strict';
 const copy={
-selecting:['No folder selected yet. Choose a non-empty folder. If the file count does not appear, reopen the checker in a desktop browser.','尚未选中目录。请选择非空文件夹。如果不显示文件数量，请在桌面浏览器中重新打开检查工具。'],
-crcOption:["Check file contents (CRC-32)","同时校验文件内容（CRC-32）"],
-crcInfo:["Requires ZIPs. Reads matching media on this device only. Large libraries take longer.","需选 ZIP。仅读取本机匹配到的媒体内容，大图库耗时较长。"],
-crcTip:["A checksum differs. Extract the flagged item into a new folder, then compare both copies before replacing anything.","校验值不同。先把标记的文件重新解压到空目录，核对两个版本，不要覆盖原件。"],
-crcBusy:["Checking contents","正在校验文件内容"],
-crc:["Checksum differs","内容校验不符"],
-crcPass:["CRC-32 matches","内容校验一致"],
-crcSkipped:["Contents unchecked. Equal sizes can hide changes.","未校验内容。相同大小的文件也可能不同。"],
-crcScope:["CRC-32 checks only files with matching paths and sizes. It cannot confirm playback.","CRC-32 只校验路径和大小均一致的文件，不能证明文件能正常打开。"],
-safe:["Local only. No uploads or edits.","只在本机读取，不上传、不改动原件。"],
-resetHint:["Clear your selection","清除所选文件"],
-cancel:["Stop check","停止检查"],
-cancelled:["Check stopped. No results were saved.","检查已停止，未保存结果。"],
-tag:["Google Photos  /  Takeout","Google 相册  /  Takeout"],
-title:["Check an export","检查导出文件"],
-intro:["Choose the unzipped folder to check capture dates. Add the original ZIPs to compare files.","选解压目录查拍摄日期，加选原始 ZIP 查漏解压和大小差异。"],
-folder:["Extracted folder","解压目录"],folderTip:["Include all albums and their JSON files.","选择包含全部相册和 JSON 的文件夹。"],
-pick:['Choose folder','选择文件夹'],zips:["Takeout ZIPs (optional)","原始 ZIP（可选）"],zipTip:["Select all ZIP files from this export together.","同一次导出的多个 ZIP 请一次选全。"],add:['Select ZIPs','选择 ZIP'],remove:['Remove','移除'],
-scan:['Run check','开始检查'],demo:['Try sample data','查看示例'],reset:['Reset','重置'],csv:['Save local CSV','保存本地 CSV'],path:['File path','文件路径'],reason:['Finding','检查结果'],date:['JSON date · UTC','JSON 时间 · UTC'],more:['Show 50 more','再显示 50 条'],
-share:['Did the check help? Give optional feedback','这次检查有用吗？自愿反馈'],
-instructions:['Choose a result. All other answers are optional. Changes stay here until you open a GitHub draft.','选择一项检查结果，其余问题均可跳过。打开 GitHub 草稿前，选项只保留在本页。'],
-outcomeQ:['What happened with your own files?','检查自己的文件后，结果如何？'],
-wishQ:['What would help you next?','最想解决的下一个问题是什么？'],
-priceQ:['What would you pay once for that feature?','如果买断这项功能，你能接受的价格是？'],
-sourceQ:['How did you find this checker?','你从哪里找到本工具？'],
-include:['Include these exact counts in my draft','把下方具体统计数字附在草稿中'],
-preview:['Draft preview · English','草稿预览 · 英文'],
-review:['Opening sends the preview to GitHub in the link and can save it in browser history. Sign-in is required. Only submit if you want your GitHub name and feedback to be public. Never attach files, paths or screenshots. This is a survey. No purchase or commitment.','打开时会通过链接把预览文字传给 GitHub，浏览记录可能保留该链接。需登录，自行提交后账号名和反馈将公开。请勿附上文件、路径或截图。这只是意向调查，不收费，不代表购买。'],
-openDraft:['Open draft on GitHub','在 GitHub 打开草稿'],
-pickResult:['Choose a result to see the draft.','选择检查结果后即可预览。'],
-rootTip:['First, check the folder level. Select the extracted Google Photos folder with its original subfolders and all corresponding ZIPs. Rerun before treating any file as missing.','先核对目录层级。选择原始结构的 Google 相册解压总目录和全部对应 ZIP，重跑后再判断是否遗漏。'],
-pathTip:['Start with one flagged path. Find it inside the ZIP and extract that item into a separate empty folder. Check for renamed files or folder changes before replacing anything.','先抽查一个标记路径。在 ZIP 内找到该文件，单独解压到新的空目录。检查是否改过文件名或目录，再决定如何处理。'],
-dateTip:['Filter by date finding and compare one file with its JSON and the original photo information. A missing JSON match alone does not mean the photo lost its date.','按日期问题筛选，抽查原片信息及同目录的 JSON。没有匹配到 JSON，不能据此判断照片已丢失拍摄时间。'],
-doneTip:["Open a few originals from different years to verify playback and dates. Keep backups.","请抽查不同年份的原件，核对能否打开、视频能否播放、时间是否正确。保留备份。"],
-faq1:['What does this check?','会检查哪些内容？'],a1:["Keep the original folder structure. Quick checks compare the relative paths and sizes of supported photos and videos. An optional CRC-32 pass checks the extracted bytes against each matching ZIP record. This cannot detect omissions from the original export, validate the ZIP payload, or prove a photo opens. Never delete a backup based on these results.","请保留原目录结构。快速检查只比对支持的照片和视频的相对路径及大小。可选的 CRC-32 校验会把解压后的内容和 ZIP 目录中的校验值比对。它不能发现 Google 从源头漏导了哪些照片、验证 ZIP 内数据是否完好，或保证文件可以打开。请保留原件和备份。"],
-faq2:['How are dates matched?','如何匹配日期？'],a2:['We look for a matching JSON file in the same folder, using its name or title and photoTakenTime.timestamp. An edited copy may have a possible date from the original. Review these hints yourself. Missing JSON does not mean the media has no date. Ambiguous matches stay flagged.','检查同一目录内 JSON 文件名或 title 对应的 photoTakenTime.timestamp。编辑副本可能显示原片的候选时间，需自行核对。缺少 JSON 不等于原文件没有日期。多个匹配会标记待核。'],
-faq3:['Privacy and limits','隐私与范围'],a3:["Everything runs on this device. The browser may say “upload” when selecting a folder. No file is sent. We read names, sizes, ZIP directories and JSON up to 2 MiB each. Only the optional CRC-32 check reads extracted media bytes. Use a desktop browser and independent unencrypted ZIPs with UTF-8 or ASCII names. Common photo and video formats are supported, including JPEG, HEIC, PNG, RAW, MP4 and MOV.","浏览器可能把选目录称为上传。文件不会发送到服务器。工具读取名称、大小、ZIP 目录和每份不超过 2 MiB 的 JSON。仅勾选内容校验后才会在本机读取解压媒体的字节。请用桌面浏览器，选择独立、未加密且文件名为 UTF-8 或 ASCII 的 ZIP。支持 JPEG、HEIC、PNG、RAW、MP4、MOV 等常见格式。"],
-foot:['Takeout Check · 0.3 beta · Independent tool, unaffiliated with Google.','Takeout Check · 0.3 测试版 · 独立工具，与 Google 无隶属关系。'],
-files:['files selected','个文件已选择'],parts:['ZIP files selected','份 ZIP 已选择'],choose:['Choose an extracted folder first, or try the sample.','请先选择解压目录，或查看示例。'],busy:['Checking locally…','正在本机检查…'],unsupported:['This browser cannot select folders. Try a desktop browser.','当前浏览器无法选择目录，请更换桌面浏览器。'],
-badZip:['ZIP index unreadable or unsupported. Try independent ZIPs with UTF-8 names and indexes up to 128 MiB each. Remove ZIPs for a dates-only check.','ZIP 目录不可读或格式不支持。请选择文件名为 UTF-8、单个目录索引不超过 128 MiB 的独立 ZIP。也可移除 ZIP 后只检查日期。'],
-badRead:['Could not finish. Check file access and reselect the folder.','检查中断，请确认文件可访问后重选目录。'],
-sample:['Sample · Fictional files','示例 · 虚构文件'],report:['Your results','检查结果'],photos:['Extracted media','解压目录内媒体'],needs:['Dates to review','日期待核'],miss:['Missing from folder','目录未找到'],sizes:['Size differs','大小不符'],skipped:['Not compared','未比对'],
-ok:['JSON date found','已找到日期'],edited:['Original’s date?','可能沿用原片时间'],no:['No matching JSON','未匹配到 JSON'],conflict:['Multiple matches','匹配有歧义'],invalid:['JSON has no usable date','JSON 无可用日期'],missing:['ZIP path missing','未找到 ZIP 中路径'],size:['Size mismatch','解压大小不符'],duplicate:['Repeated path','路径重复'],all:['All findings','全部结果'],attention:['Needs review','待核项目'],nothing:['No matching entries','没有符合条件的记录'],search:['Filter by path','按路径筛选'],
-nocompare:['No ZIPs selected. Extraction completeness was not checked.','未选择 ZIP，未检查解压是否有遗漏。'],none:['No supported media in the folder. Check your selection.','该目录无支持的媒体文件，请核对目录。'],nozipmedia:['No supported media in the ZIPs. Comparison unavailable.','ZIP 内无支持的媒体，无法比对。'],nopath:['No paths matched. Check the folder level and original directory names before interpreting these results.','没有路径匹配。请先核对选择的目录层级和原文件夹名称，再判断是否遗漏。'],warn:["Keep your original ZIPs. Review any differences before moving files.","请保留原始 ZIP，迁移前逐项核对差异。"],
-local:['Read-only check complete.','已完成只读检查。'],demoStatus:['Preview only. Your selection has not been scanned.','仅为示例，未扫描你选择的文件。'],readErrors:['Unreadable or oversized JSON','不可读或超限 JSON'],other:['Other files in folder','目录内其他文件'],orig:['ZIP media entries','ZIP 内媒体记录'],dups:['Ambiguous paths','歧义路径'],matches:["Path and size match","路径和大小一致"],shown:['shown','已显示'],label:['Filter results','筛选结果'],extra:['Folder only','仅目录中存在'],notlisted:['Not in selected ZIPs','所选 ZIP 未列出'],archivesOther:['Other ZIP entries','ZIP 内其他条目']
+selecting:["No folder selected yet. Choose a non-empty folder. If the file count does not appear, reopen the checker in a desktop browser.","尚未选中目录。请选择非空文件夹。如果不显示文件数量，请在桌面浏览器中重新打开检查工具。","Noch kein Ordner ausgewählt. Wähle einen Ordner mit Dateien aus. Wenn keine Anzahl erscheint, öffne das Tool erneut in einem Desktop-Browser."],
+crcOption:["Check file contents (CRC-32)","同时校验文件内容（CRC-32）","Dateiinhalte prüfen (CRC-32)"],
+crcInfo:["Requires ZIPs. Reads matching media on this device only. Large libraries take longer.","需选 ZIP。仅读取本机匹配到的媒体内容，大图库耗时较长。","Dafür brauchst du die ZIP-Dateien. Passende Fotos und Videos werden nur auf deinem Gerät gelesen. Bei großen Sammlungen dauert das länger."],
+crcTip:["A checksum differs. Extract the flagged item into a new folder, then compare both copies before replacing anything.","校验值不同。先把标记的文件重新解压到空目录，核对两个版本，不要覆盖原件。","Die Prüfsumme weicht ab. Entpacke die markierte Datei erneut in einen leeren Ordner und vergleiche beide Versionen. Überschreibe das Original nicht."],
+crcBusy:["Checking contents","正在校验文件内容","Inhalte werden geprüft …"],
+crc:["Checksum differs","内容校验不符","Prüfsumme weicht ab"],
+crcPass:["CRC-32 matches","内容校验一致","Prüfsumme stimmt überein"],
+crcSkipped:["Contents unchecked. Equal sizes can hide changes.","未校验内容。相同大小的文件也可能不同。","Inhalte nicht geprüft. Gleich große Dateien können unterschiedliche Inhalte haben."],
+crcScope:["CRC-32 checks only files with matching paths and sizes. It cannot confirm playback.","CRC-32 只校验路径和大小均一致的文件，不能证明文件能正常打开。","CRC-32 erfasst nur eindeutige Treffer mit gleichem Pfad und gleicher Größe. Ob sich die Datei öffnen lässt, musst du separat prüfen."],
+safe:["Local only. No uploads or edits.","只在本机读取，不上传、不改动原件。","Die Prüfung läuft lokal. Kein Upload, keine Änderungen an den Originalen."],
+resetHint:["Clear your selection","清除所选文件","Auswahl aufheben"],
+cancel:["Stop check","停止检查","Abbrechen"],
+cancelled:["Check stopped. No results were saved.","检查已停止，未保存结果。","Prüfung abgebrochen. Es wurden keine Ergebnisse gespeichert."],
+tag:["Google Photos  /  Takeout","Google 相册  /  Takeout","Google Fotos / Takeout"],
+title:["Check an export","检查导出文件","Export prüfen"],
+intro:["Choose the unzipped folder to check capture dates. Add the original ZIPs to compare files.","选解压目录查拍摄日期，加选原始 ZIP 查漏解压和大小差异。","Wähle den entpackten Ordner aus, um die Aufnahmedaten zu prüfen. Mit den Original-ZIPs findest du auch fehlende Dateien und Größenabweichungen."],
+folder:["Extracted folder","解压目录","Entpackter Ordner"],
+folderTip:["Include all albums and their JSON files.","选择包含全部相册和 JSON 的文件夹。","Wähle den Ordner mit allen Alben und den zugehörigen JSON-Dateien."],
+pick:["Choose folder","选择文件夹","Ordner wählen"],
+zips:["Takeout ZIPs (optional)","原始 ZIP（可选）","Original-ZIPs (optional)"],
+zipTip:["Select all ZIP files from this export together.","同一次导出的多个 ZIP 请一次选全。","Wähle alle ZIP-Dateien desselben Exports auf einmal aus."],
+add:["Select ZIPs","选择 ZIP","ZIPs wählen"],
+remove:["Remove","移除","Entfernen"],
+scan:["Run check","开始检查","Prüfung starten"],
+demo:["Try sample data","查看示例","Beispiel ansehen"],
+reset:["Reset","重置","Zurücksetzen"],
+csv:["Save local CSV","保存本地 CSV","CSV lokal speichern"],
+path:["File path","文件路径","Dateipfad"],
+reason:["Finding","检查结果","Ergebnis"],
+date:["JSON date · UTC","JSON 时间 · UTC","Aufnahmezeit laut JSON (UTC)"],
+more:["Show 50 more","再显示 50 条","50 weitere anzeigen"],
+share:["Did the check help? Give optional feedback","这次检查有用吗？自愿反馈","War die Prüfung hilfreich? Feedback geben"],
+instructions:["Choose a result. All other answers are optional. Changes stay here until you open a GitHub draft.","选择一项检查结果，其余问题均可跳过。打开 GitHub 草稿前，选项只保留在本页。","Wähle ein Ergebnis. Alle weiteren Angaben sind freiwillig. Bis du den Entwurf auf GitHub öffnest, bleiben deine Antworten auf diesem Gerät."],
+outcomeQ:["What happened with your own files?","检查自己的文件后，结果如何？","Wie lief die Prüfung deiner Dateien?"],
+wishQ:["What would help you next?","最想解决的下一个问题是什么？","Was würde dir als Nächstes helfen?"],
+priceQ:["What would you pay once for that feature?","如果买断这项功能，你能接受的价格是？","Wie viel würdest du einmalig für diese Funktion zahlen?"],
+sourceQ:["How did you find this checker?","你从哪里找到本工具？","Wie hast du das Tool gefunden?"],
+include:["Include these exact counts in my draft","把下方具体统计数字附在草稿中","Diese Zahlen in meinen Entwurf aufnehmen"],
+preview:["Draft preview · English","草稿预览 · 英文","Vorschau des Entwurfs"],
+review:["Opening sends the preview to GitHub in the link and can save it in browser history. Sign-in is required. Only submit if you want your GitHub name and feedback to be public. Never attach files, paths or screenshots. This is a survey. No purchase or commitment.","打开时会通过链接把预览文字传给 GitHub，浏览记录可能保留该链接。需登录，自行提交后账号名和反馈将公开。请勿附上文件、路径或截图。这只是意向调查，不收费，不代表购买。","Beim Öffnen wird der Text über die URL an GitHub übermittelt. Der Link kann im Browserverlauf gespeichert werden. Zum Absenden musst du dich anmelden. Danach sind dein GitHub-Name und dein Feedback öffentlich. Bitte füge keine Dateien, Pfade oder Screenshots hinzu. Die Umfrage ist unverbindlich und kostenlos."],
+openDraft:["Open draft on GitHub","在 GitHub 打开草稿","Entwurf auf GitHub öffnen"],
+pickResult:["Choose a result to see the draft.","选择检查结果后即可预览。","Wähle ein Ergebnis, um die Vorschau zu sehen."],
+rootTip:["First, check the folder level. Select the extracted Google Photos folder with its original subfolders and all corresponding ZIPs. Rerun before treating any file as missing.","先核对目录层级。选择原始结构的 Google 相册解压总目录和全部对应 ZIP，重跑后再判断是否遗漏。","Prüfe zuerst, ob du den richtigen Ordner ausgewählt hast. Wähle den entpackten Ordner „Google Fotos“ mit allen Unterordnern und die zugehörigen ZIP-Dateien. Starte die Prüfung erneut."],
+pathTip:["Start with one flagged path. Find it inside the ZIP and extract that item into a separate empty folder. Check for renamed files or folder changes before replacing anything.","先抽查一个标记路径。在 ZIP 内找到该文件，单独解压到新的空目录。检查是否改过文件名或目录，再决定如何处理。","Suche einen markierten Pfad im ZIP-Archiv und entpacke die Datei separat in einen leeren Ordner. Prüfe, ob Dateien umbenannt oder verschoben wurden, bevor du etwas ersetzt."],
+dateTip:["Filter by date finding and compare one file with its JSON and the original photo information. A missing JSON match alone does not mean the photo lost its date.","按日期问题筛选，抽查原片信息及同目录的 JSON。没有匹配到 JSON，不能据此判断照片已丢失拍摄时间。","Filtere nach den Hinweisen zum Datum. Vergleiche das Original mit der JSON-Datei im selben Ordner. Auch ohne passende JSON-Datei kann das Aufnahmedatum noch im Foto stehen."],
+doneTip:["Open a few originals from different years to verify playback and dates. Keep backups.","请抽查不同年份的原件，核对能否打开、视频能否播放、时间是否正确。保留备份。","Öffne stichprobenartig Fotos und Videos aus verschiedenen Jahren. Prüfe die Wiedergabe und das Aufnahmedatum. Behalte deine Sicherungskopien."],
+faq1:["What does this check?","会检查哪些内容？","Was genau wird geprüft?"],
+a1:["Keep the original folder structure. Quick checks compare the relative paths and sizes of supported photos and videos. An optional CRC-32 pass checks the extracted bytes against each matching ZIP record. This cannot detect omissions from the original export, validate the ZIP payload, or prove a photo opens. Never delete a backup based on these results.","请保留原目录结构。快速检查只比对支持的照片和视频的相对路径及大小。可选的 CRC-32 校验会把解压后的内容和 ZIP 目录中的校验值比对。它不能发现 Google 从源头漏导了哪些照片、验证 ZIP 内数据是否完好，或保证文件可以打开。请保留原件和备份。","Behalte beim Entpacken die Ordnerstruktur bei. Die schnelle Prüfung vergleicht relative Pfade und Dateigrößen. Optional vergleicht das Tool die CRC-32-Prüfsummen der entpackten Dateien mit den Angaben im ZIP-Verzeichnis. Es erkennt keine Fotos, die im Export von Anfang an fehlten. Es prüft weder die Daten im ZIP selbst noch die Wiedergabe. Behalte deine Originale und Sicherungskopien."],
+faq2:["How are dates matched?","如何匹配日期？","Wie wird das Aufnahmedatum ermittelt?"],
+a2:["We look for a matching JSON file in the same folder, using its name or title and photoTakenTime.timestamp. An edited copy may have a possible date from the original. Review these hints yourself. Missing JSON does not mean the media has no date. Ambiguous matches stay flagged.","检查同一目录内 JSON 文件名或 title 对应的 photoTakenTime.timestamp。编辑副本可能显示原片的候选时间，需自行核对。缺少 JSON 不等于原文件没有日期。多个匹配会标记待核。","Im selben Ordner sucht das Tool anhand des Dateinamens oder des Feldes „title“ nach einer passenden JSON-Datei und liest „photoTakenTime.timestamp“. Bei bearbeiteten Kopien kann das Datum des Originals als Hinweis erscheinen. Mehrere Treffer sind mehrdeutig. Fehlt ein Treffer, kann das Datum trotzdem im Foto stehen."],
+faq3:["Privacy and limits","隐私与范围","Datenschutz und technische Grenzen"],
+a3:["Everything runs on this device. The browser may say “upload” when selecting a folder. No file is sent. We read names, sizes, ZIP directories and JSON up to 2 MiB each. Only the optional CRC-32 check reads extracted media bytes. Use a desktop browser and independent unencrypted ZIPs with UTF-8 or ASCII names. Common photo and video formats are supported, including JPEG, HEIC, PNG, RAW, MP4 and MOV.","浏览器可能把选目录称为上传。文件不会发送到服务器。工具读取名称、大小、ZIP 目录和每份不超过 2 MiB 的 JSON。仅勾选内容校验后才会在本机读取解压媒体的字节。请用桌面浏览器，选择独立、未加密且文件名为 UTF-8 或 ASCII 的 ZIP。支持 JPEG、HEIC、PNG、RAW、MP4、MOV 等常见格式。","Dein Browser spricht bei der Ordnerauswahl eventuell von einem Upload. Es werden keine Dateien übertragen. Das Tool liest Namen, Größen, ZIP-Verzeichnisse und JSON-Dateien bis jeweils 2 MiB. Nur bei aktivierter CRC-32-Prüfung liest es auch die Inhalte passender entpackter Medien. Verwende einen Desktop-Browser und eigenständige, unverschlüsselte ZIPs mit UTF-8- oder ASCII-Dateinamen. Unterstützt werden unter anderem JPEG, HEIC, PNG, RAW, MP4 und MOV."],
+foot:["Takeout Check · 0.3 beta · Independent tool, unaffiliated with Google.","Takeout Check · 0.3 测试版 · 独立工具，与 Google 无隶属关系。","Takeout Check · Beta 0.3 · Unabhängiges Tool ohne Verbindung zu Google."],
+files:["files selected","个文件已选择","Dateien ausgewählt"],
+parts:["ZIP files selected","份 ZIP 已选择","ZIP-Dateien ausgewählt"],
+choose:["Choose an extracted folder first, or try the sample.","请先选择解压目录，或查看示例。","Wähle zuerst den entpackten Ordner aus oder sieh dir das Beispiel an."],
+busy:["Checking locally…","正在本机检查…","Lokale Prüfung läuft …"],
+unsupported:["This browser cannot select folders. Try a desktop browser.","当前浏览器无法选择目录，请更换桌面浏览器。","Dieser Browser unterstützt keine Ordnerauswahl. Verwende einen Desktop-Browser."],
+badZip:["ZIP index unreadable or unsupported. Try independent ZIPs with UTF-8 names and indexes up to 128 MiB each. Remove ZIPs for a dates-only check.","ZIP 目录不可读或格式不支持。请选择文件名为 UTF-8、单个目录索引不超过 128 MiB 的独立 ZIP。也可移除 ZIP 后只检查日期。","Das ZIP-Verzeichnis ist nicht lesbar oder das Format wird nicht unterstützt. Wähle eigenständige ZIP-Dateien mit UTF-8-Dateinamen und einem Verzeichnis von jeweils höchstens 128 MiB. Entferne die ZIPs, um nur die Aufnahmedaten zu prüfen."],
+badRead:["Could not finish. Check file access and reselect the folder.","检查中断，请确认文件可访问后重选目录。","Die Prüfung konnte nicht abgeschlossen werden. Prüfe den Dateizugriff und wähle den Ordner erneut aus."],
+sample:["Sample · Fictional files","示例 · 虚构文件","Beispiel mit fiktiven Dateien"],
+report:["Your results","检查结果","Prüfergebnis"],
+photos:["Extracted media","解压目录内媒体","Entpackte Medien"],
+needs:["Dates to review","日期待核","Datum prüfen"],
+miss:["Missing from folder","目录未找到","Im Ordner nicht gefunden"],
+sizes:["Size differs","大小不符","Größe weicht ab"],
+skipped:["Not compared","未比对","Nicht verglichen"],
+ok:["JSON date found","已找到日期","Datum in JSON gefunden"],
+edited:["Original’s date?","可能沿用原片时间","Datum des Originals möglich"],
+no:["No matching JSON","未匹配到 JSON","Keine passende JSON-Datei"],
+conflict:["Multiple matches","匹配有歧义","Mehrere JSON-Treffer"],
+invalid:["JSON has no usable date","JSON 无可用日期","Kein verwertbares Datum in JSON"],
+missing:["ZIP path missing","未找到 ZIP 中路径","ZIP-Pfad fehlt im Ordner"],
+size:["Size mismatch","解压大小不符","Dateigröße weicht ab"],
+duplicate:["Repeated path","路径重复","Pfad mehrfach vorhanden"],
+all:["All findings","全部结果","Alle Ergebnisse"],
+attention:["Needs review","待核项目","Bitte prüfen"],
+nothing:["No matching entries","没有符合条件的记录","Keine passenden Einträge"],
+search:["Filter by path","按路径筛选","Nach Pfad filtern"],
+nocompare:["No ZIPs selected. Extraction completeness was not checked.","未选择 ZIP，未检查解压是否有遗漏。","Keine ZIPs ausgewählt. Die Vollständigkeit der entpackten Dateien wurde nicht geprüft."],
+none:["No supported media in the folder. Check your selection.","该目录无支持的媒体文件，请核对目录。","Keine unterstützten Medien im Ordner. Prüfe deine Auswahl."],
+nozipmedia:["No supported media in the ZIPs. Comparison unavailable.","ZIP 内无支持的媒体，无法比对。","Die ZIPs enthalten keine unterstützten Medien. Ein Vergleich ist nicht möglich."],
+nopath:["No paths matched. Check the folder level and original directory names before interpreting these results.","没有路径匹配。请先核对选择的目录层级和原文件夹名称，再判断是否遗漏。","Keine übereinstimmenden Pfade. Prüfe zuerst die Ordnerebene und die ursprünglichen Ordnernamen."],
+warn:["Keep your original ZIPs. Review any differences before moving files.","请保留原始 ZIP，迁移前逐项核对差异。","Behalte die Original-ZIPs und prüfe Abweichungen vor dem Umzug."],
+local:["Read-only check complete.","已完成只读检查。","Prüfung abgeschlossen. Die Originale sind unverändert."],
+demoStatus:["Preview only. Your selection has not been scanned.","仅为示例，未扫描你选择的文件。","Nur ein Beispiel. Deine ausgewählten Dateien wurden nicht geprüft."],
+readErrors:["Unreadable or oversized JSON","不可读或超限 JSON","JSON nicht lesbar oder zu groß"],
+other:["Other files in folder","目录内其他文件","Sonstige Dateien im Ordner"],
+orig:["ZIP media entries","ZIP 内媒体记录","Medien in ZIPs"],
+dups:["Ambiguous paths","歧义路径","Mehrdeutige Pfade"],
+matches:["Path and size match","路径和大小一致","Pfad und Größe stimmen überein"],
+shown:["shown","已显示","angezeigt"],
+label:["Filter results","筛选结果","Ergebnisse filtern"],
+extra:["Folder only","仅目录中存在","Nur im Ordner"],
+notlisted:["Not in selected ZIPs","所选 ZIP 未列出","In den gewählten ZIPs nicht aufgeführt"],
+archivesOther:["Other ZIP entries","ZIP 内其他条目","Sonstige ZIP-Einträge"]
 };
 
 // File readers only need a Blob plus a name and relative path.
@@ -394,25 +451,33 @@ function exampleData() {
   return [files,[zip]];
 }
 const choices={
-  outcome:[['Choose a result','请选择结果'],['I verified a discrepancy','我确认存在差异'],['Helped me check my export','帮我核对了导出结果'],['I need help interpreting results','不知道如何处理结果'],['A finding looks incorrect','结果可能有误'],['I could not finish','未能完成检查']],
-  wish:[['Skip','跳过'],['Recover missing files from ZIPs','从 ZIP 找回未解压的文件'],['Restore dates on copies','在副本中恢复拍摄日期'],['Resolve duplicate paths','处理重复路径'],['Prepare for migration','迁移前整理'],['Make large checks easier','改善大型图库检查'],['No further action','无需其他功能']],
-  price:[['Skip','跳过'],['Free only','只考虑免费'],['Under US$10','低于 10 美元'],['US$10 to under US$20','10 至不足 20 美元'],['US$20 or more','20 美元及以上'],['Unsure','还不确定']],
-  source:[['Skip','跳过'],['Search engine','搜索引擎'],['GitHub','GitHub'],['Community or forum','社区或论坛'],['Guide or article','教程或文章'],['Personal recommendation','他人推荐'],['Other','其他']]
+outcome:[["Choose a result","请选择结果","Ergebnis auswählen"],["I verified a discrepancy","我确认存在差异","Ich habe eine Abweichung bestätigt"],["Helped me check my export","帮我核对了导出结果","Ich konnte meinen Export überprüfen"],["I need help interpreting results","不知道如何处理结果","Ich brauche Hilfe beim Einordnen"],["A finding looks incorrect","结果可能有误","Ein Ergebnis erscheint mir falsch"],["I could not finish","未能完成检查","Ich konnte die Prüfung nicht abschließen"]],
+wish:[["Skip","跳过","Keine Angabe"],["Recover missing files from ZIPs","从 ZIP 找回未解压的文件","Fehlende Dateien aus ZIPs wiederherstellen"],["Restore dates on copies","在副本中恢复拍摄日期","Aufnahmedaten in Kopien wiederherstellen"],["Resolve duplicate paths","处理重复路径","Doppelte Pfade klären"],["Prepare for migration","迁移前整理","Umzug vorbereiten"],["Make large checks easier","改善大型图库检查","Große Sammlungen einfacher prüfen"],["No further action","无需其他功能","Keine weitere Funktion nötig"]],
+price:[["Skip","跳过","Keine Angabe"],["Free only","只考虑免费","Nur kostenlose Nutzung"],["Under US$10","低于 10 美元","Unter 10 US-Dollar"],["US$10 to under US$20","10 至不足 20 美元","10 bis unter 20 US-Dollar"],["US$20 or more","20 美元及以上","Ab 20 US-Dollar"],["Unsure","还不确定","Noch unsicher"]],
+source:[["Skip","跳过","Keine Angabe"],["Search engine","搜索引擎","Suchmaschine"],["GitHub","GitHub","GitHub"],["Community or forum","社区或论坛","Community oder Forum"],["Guide or article","教程或文章","Anleitung oder Artikel"],["Personal recommendation","他人推荐","Persönliche Empfehlung"],["Other","其他","Sonstiges"]]
 };
-function draftText(values,counts,problem){
+function draftText(values,counts,problem,de=false){
   if(!choices.outcome[values.outcome]||!values.outcome)return '';
-  const lines=['Takeout Check 0.3 | '+problem];
-  const keys={outcome:'Result',wish:'Next step',price:'One-time budget (survey only)',source:'Discovered via'};
+  const modes={'No supported folder media':'Keine unterstützten Medien im Ordner','Folder and ZIP check':'Ordner und ZIP-Dateien','Folder only':'Nur Ordner','ZIP read error':'ZIP-Lesefehler','Read error':'Lesefehler'};
+  const lines=['Takeout Check 0.3 | '+(de?modes[problem]:problem)];
+  const keys=de?{outcome:'Ergebnis',wish:'Nächster Schritt',price:'Einmaliges Budget (Umfrage)',source:'Gefunden über'}:{outcome:'Result',wish:'Next step',price:'One-time budget (survey only)',source:'Discovered via'};
   for(const key of Object.keys(keys)){
     const n=values[key];
-    if(Number.isInteger(n)&&n>0&&n<choices[key].length)lines.push(keys[key]+': '+choices[key][n][0]);
+    if(Number.isInteger(n)&&n>0&&n<choices[key].length)lines.push(keys[key]+': '+choices[key][n][de?2:0]);
   }
   if(counts)lines.push(counts);
   return lines.join('\n');
 }
+const languages=['en','zh','de'];
+function preferredLanguage(hash='',locale='',file=''){
+  const override=languages.indexOf(hash.slice(1).toLowerCase());
+  if(override>=0)return override;
+  if(/(?:^|\/)Takeout-Check-de(?:(?:%20| )\(\d+\))?\.html$/i.test(file))return 2;
+  return Math.max(0,languages.indexOf(locale.toLowerCase().split('-')[0]));
+}
 const $=id=>document.getElementById(id);
-const requestedLang=globalThis.location?.hash;
-let lang=requestedLang==='#zh'?1:requestedLang==='#en'?0:navigator.language.startsWith('zh')?1:0;
+const page=globalThis.location;
+let lang=preferredLanguage(page?.hash,navigator.language,page?.protocol==='file:'?page.pathname:'');
 let controller=null;
 let report=null,demo=false,shown=50,busy=false,status='';
 let problem='';
@@ -426,7 +491,7 @@ function feedbackOptions(){
 }
 function updateDraft(){
   const values=Object.fromEntries(Object.keys(choices).map(k=>[k,Number($(k).value)]));
-  const text=!demo&&problem?draftText(values,report&&$('includeCounts').checked?$('summary').textContent:'',problem):'';
+  const text=!demo&&problem?draftText(values,report&&$('includeCounts').checked?$('summary').textContent:'',problem,lang===2):'';
   $('draft').textContent=text||t('pickResult');
   $('openDraft').disabled=!text;
   return text;
@@ -444,13 +509,15 @@ $('openDraft').onclick=()=>{
   const text=updateDraft();
   if(!text)return;
   const target=new URL('https://github.com/david99inlinz-ai/takeout-check/issues/new');
-  target.searchParams.set('title','[Feedback] '+(report?'Export check':'Unable to finish'));
-  target.searchParams.set('body',text+'\n\nOptional: What did you check manually? Leave out names, paths, screenshots and attachments.');
+  target.searchParams.set('title','[Feedback] '+(lang===2?(report?'Exportprüfung':'Prüfung nicht abgeschlossen'):(report?'Export check':'Unable to finish')));
+  target.searchParams.set('body',text+'\n\n'+(lang===2?'Freiwillige Angabe: Was hast du von Hand geprüft? Bitte keine Namen, Pfade, Screenshots oder Anhänge hinzufügen.':'Optional: What did you check manually? Leave out names, paths, screenshots and attachments.'));
   window.open(target.href,'_blank','noopener,noreferrer');
 };
 function translate(){
-  document.documentElement.lang=lang?'zh-CN':'en';
-  $('lang').textContent=lang?'English':'简体中文';
+  document.documentElement.lang=['en','zh-CN','de'][lang];
+  document.title=['Takeout Check · Check Google Photos ZIP files and dates','Takeout Check · 检查 Google 相册压缩包与拍摄时间','Takeout Check · ZIP-Dateien und Aufnahmedaten von Google Fotos prüfen'][lang];
+  $('lang').value=languages[lang];
+  $('lang').setAttribute('aria-label',['Language','语言','Sprache'][lang]);
   document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t)});
   $('filterName').setAttribute('aria-label',t('search'));
   $('filterName').placeholder=t('search');
@@ -462,8 +529,8 @@ function translate(){
 }
 function hints(){
   const f=$('files').files.length,z=$('archives').files.length;
-  $('folderHint').textContent=f?f+' '+t('files'):t('folderTip');
-  $('zipHint').textContent=z?z+' '+t('parts'):t('zipTip');
+  $('folderHint').textContent=f===1&&lang===2?'1 Datei ausgewählt':f?f+' '+t('files'):t('folderTip');
+  $('zipHint').textContent=z===1&&lang===2?'1 ZIP-Datei ausgewählt':z?z+' '+t('parts'):t('zipTip');
   $('clearZip').hidden=!z;
   $('verify').disabled=!z;
   if(!z) $('verify').checked=false;
@@ -493,7 +560,7 @@ function showReport(){
   const stats=$('stats');stats.replaceChildren();
   for(const [key,value,flag] of [['photos',r.media,false],['needs',r.needs,r.needs>0],['miss',compare?r.missing:'—',r.missing>0],['sizes',compare?r.size:'—',r.size>0],['crc',r.deep&&r.matches?r.crcFail:'—',r.crcFail>0]]){
     const card=node('div','','stat'+(flag?' attn':''));
-    card.append(node('b',value.toLocaleString()),node('span',t(key)));stats.append(card);
+    card.append(node('b',value.toLocaleString(document.documentElement.lang)),node('span',t(key)));stats.append(card);
   }
   const notices=[];
   if(!r.media) notices.push(t('none'));
@@ -510,7 +577,10 @@ function showReport(){
   const next=!r.media||(r.compared&&(!r.orig||!r.matches&&!r.size))?'rootTip':
     r.crcFail?'crcTip':r.missing||r.size||r.duplicates||r.extra?'pathTip':r.needs||r.readErrors?'dateTip':'doneTip';
   $('nextStep').textContent=t(next);
-  $('summary').textContent=demo?'':'Takeout Check 0.3 | media '+r.media+' | date review '+r.needs+' | JSON read errors '+r.readErrors+
+  $('summary').textContent=demo?'':lang===2?
+    'Takeout Check 0.3 | Medien '+r.media+' | Datum prüfen '+r.needs+' | JSON-Lesefehler '+r.readErrors+
+    (r.compared?' | Medien in ZIPs '+r.orig+' | Pfad und Größe identisch '+r.matches+(r.deep?' | CRC identisch '+r.crcPass+' | CRC abweichend '+r.crcFail:'')+' | Fehlend '+r.missing+' | Größe abweichend '+r.size+' | Mehrdeutige Pfade '+r.duplicates+' | Nur im Ordner '+r.extra:' | Keine ZIP-Prüfung'):
+    'Takeout Check 0.3 | media '+r.media+' | date review '+r.needs+' | JSON read errors '+r.readErrors+
     (r.compared?' | ZIP media '+r.orig+' | path+size matches '+r.matches+(r.deep?' | CRC matches '+r.crcPass+' | CRC mismatches '+r.crcFail:'')+' | missing '+r.missing+' | size differences '+r.size+' | ambiguous paths '+r.duplicates+' | folder only '+r.extra:' | ZIP not compared');
   offerFeedback(demo?'':!r.media?'No supported folder media':r.compared?'Folder and ZIP check':'Folder only');
   $('export').disabled=!r.out.length;
@@ -563,7 +633,7 @@ $('files').onchange=$('archives').onchange=()=>{$('verify').checked=false;resetR
 $('cancel').onclick=()=>controller?.abort();
 $('verify').onchange=resetReport;
 $('clear').onclick=()=>{$('verify').checked=false;$('files').value='';$('archives').value='';resetReport()};
-$('lang').onclick=()=>{lang=1-lang;translate()};
+$('lang').onchange=()=>{lang=languages.indexOf($('lang').value);translate()};
 $('scan').onclick=()=>run(false);$('sample').onclick=()=>run(true);
 $('filter').onchange=$('filterName').oninput=()=>{shown=50;renderTable()};
 $('more').onclick=()=>{shown+=50;renderTable()};

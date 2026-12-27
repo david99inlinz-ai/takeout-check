@@ -1,12 +1,12 @@
 # Takeout Check for Google Photos
 
-**[Open the checker](https://takeout-check.oaken-thyme-8003.chatgpt.site/Takeout-Check.html)** · [Getting started](https://takeout-check.oaken-thyme-8003.chatgpt.site/) · [中文使用指南](https://takeout-check.oaken-thyme-8003.chatgpt.site/zh.html)
+**[Open the checker](https://takeout-check.oaken-thyme-8003.chatgpt.site/Takeout-Check.html)** · [Getting started](https://takeout-check.oaken-thyme-8003.chatgpt.site/) · [中文使用指南](https://takeout-check.oaken-thyme-8003.chatgpt.site/zh) · [Deutsch](https://takeout-check.oaken-thyme-8003.chatgpt.site/de)
 
 **Did your Google Photos export unpack completely?** Compare the original ZIP indexes with your extracted media by relative path and byte size. Check which items have an identifiable capture date in a matching JSON file. For same-size changes, opt in to a local CRC-32 comparison. No installation needed.
 
 **[Download Takeout-Check.html](https://github.com/david99inlinz-ai/takeout-check/raw/refs/heads/main/Takeout-Check.html)** · [Inspect the complete source](./Takeout-Check.html) · [Report a result](https://github.com/david99inlinz-ai/takeout-check/issues/new)
 
-Free beta 0.3 · English and Simplified Chinese · Independent of Google
+Free beta 0.3 · English, Deutsch, 简体中文 · Independent of Google
 
 ## Start with the built-in example
 
@@ -48,3 +48,14 @@ Alternatively, [report a problem](https://github.com/david99inlinz-ai/takeout-ch
 [下载单文件试用版](https://github.com/david99inlinz-ai/takeout-check/raw/refs/heads/main/Takeout-Check.html)，保存后用桌面浏览器打开，可断网使用。先点“查看示例”，再选择保留了原始结构的 Google 相册解压目录。可多选原始 ZIP，比对文件路径和大小。默认不读取解压后的媒体内容。勾选内容校验后，会在本机读取路径唯一且大小相符的媒体，和 ZIP 目录里的 CRC-32 比对。它不能证明文件可播放或原始压缩包完好。如果只选择文件夹，就只检查日期记录。
 
 工具只读，不上传照片，不修复文件。路径缺失也可能由重命名或目录层级不同造成。日期待核不等于原始照片没有时间信息。即使全部匹配也请保留原始压缩包和备份。在结果页或读取失败时，可自愿填写反馈，默认不携带统计数字。打开草稿会通过链接把预览文字传给 GitHub，提交后账号与反馈公开。请勿发送照片、文件名、路径、截图或 CSV。价格问题只作调研，不收费。
+
+
+## Deutsch
+
+[Prüftool öffnen](https://takeout-check.oaken-thyme-8003.chatgpt.site/Takeout-Check#de) · [Anleitungen auf Deutsch](https://takeout-check.oaken-thyme-8003.chatgpt.site/de#guides) · [HTML-Datei herunterladen](https://github.com/david99inlinz-ai/takeout-check/raw/refs/heads/main/Takeout-Check.html)
+
+Öffne die heruntergeladene Datei in einem Desktop-Browser. Oben rechts kannst du **Deutsch** wählen. Probiere zuerst „Beispiel ansehen“ aus. Für deine eigenen Dateien wählst du den entpackten Ordner „Google Fotos“ mit allen Alben und JSON-Dateien. Ohne ZIPs prüfst du nur die Aufnahmedaten aus den JSON-Dateien. Die Zeiten werden in UTC angezeigt. Fehlt ein Eintrag, kann das Foto selbst trotzdem ein Datum enthalten.
+
+Wähle alle ZIP-Dateien desselben Exports zusammen aus und klicke auf „Prüfung starten“. Das Tool vergleicht Pfade und Dateigrößen. Um auch Abweichungen bei gleich großen Dateien zu finden, aktiviere „Dateiinhalte prüfen (CRC-32)“. Dabei liest der Browser passende entpackte Dateien lokal und vergleicht ihre Prüfsummen mit dem ZIP-Verzeichnis. Prüfe auffällige Pfade auf Umbenennungen und teste die Wiedergabe. Behalte deine Original-ZIPs und eine separate Sicherung.
+
+Deine Dateien bleiben auf deinem Gerät und werden nicht verändert. Die CSV-Datei enthält private Pfade und verwendet sprachunabhängig dieselben englischen Spaltennamen und Statuscodes. Teile sie nicht. Feedback ist freiwillig. Erst beim Öffnen des Entwurfs auf GitHub wird der Vorschautext übermittelt. Wenn du ihn absendest, werden dein GitHub-Name und dein Feedback öffentlich. Bitte keine Dateien, Pfade oder Screenshots beifügen. Die Preisfrage ist eine unverbindliche Umfrage.
