@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
-<title>Takeout Check · Offline archive audit</title>
+<meta name="referrer" content="no-referrer">
+<title>Takeout Check · Check Google Photos ZIP files and dates</title>
 <style>
 :root{color-scheme:light;--ink:#162f36;--muted:#4a6266;--fine:#d4dfdc;--green:#086456;--pale:#e6f3eb;--warm:#f7f8f3;--paper:#fff;--amber:#905014;--alert:#a53f22;--soft:#fff1d8;--r:12px}
 *{box-sizing:border-box}
@@ -65,7 +66,15 @@ td{font-size:14px}
 .pill.warn{color:var(--amber)}
 #more{margin:14px auto}
 #pageNote{padding-top:12px}
-#feedback{margin-top:20px;padding:20px;border-left:3px solid var(--green);background:var(--pale)}
+#feedback{margin:18px 0;padding:14px 18px;border-left:3px solid var(--green);background:var(--pale)}
+#feedback summary{color:var(--green);cursor:pointer}
+#feedback label{display:grid;gap:5px;font-weight:600;min-width:0}
+#feedback select{width:100%;text-overflow:ellipsis}
+.answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:15px;margin:16px 0}
+#feedback .include{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500}
+#includeCounts{width:18px;height:18px;accent-color:var(--green)}
+#draft{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 14px;padding:12px;border:1px solid var(--fine);background:white;border-radius:6px}
+#nextStep{font-size:16px;margin-top:10px}
 #summary{overflow-wrap:anywhere;user-select:all;background:white;border:1px solid var(--fine);margin-top:12px;padding:12px}
 #feedback p{margin-top:6px}
 details{padding:16px 0;border-bottom:1px solid var(--fine);font-size:15px}
@@ -77,24 +86,44 @@ footer{padding-top:24px;padding-bottom:40px}
 </style>
 </head>
 <body>
-<header><nav><div class="identity"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><path fill="#086456" d="M2 8a4 4 0 0 1 4-4h7l4 4h9a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4Z"/><path d="m9 17 5 5 9-10" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Takeout Check</div><button id="lang">简体中文</button></nav></header>
+<header><nav><div class="identity"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><path fill="#086456" d="M2 8a4 4 0 0 1 4-4h7l4 4h9a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4Z"/><path d="m9 17 5 5 9-10" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Takeout Check</div><button type="button" id="lang">简体中文</button></nav></header>
 <main>
 <section class="intro">
-<div class="kicker" data-t="tag"></div><h1 data-t="title"></h1><p class="lead" data-t="intro"></p>
+<div class="kicker" data-t="tag"></div><h1 data-t="title">Did every photo make it out?</h1><p class="lead" data-t="intro"></p>
 </section>
 <section class="box">
-<div class="step"><div class="num">1</div><div><b data-t="folder"></b><p class="sub" id="folderHint"></p></div><button id="pick" data-t="pick"></button><input type="file" multiple webkitdirectory id="files" hidden></div>
-<div class="step"><div class="num">2</div><div><b data-t="zips"></b><p class="sub" id="zipHint"></p></div><div class="actions"><button id="add" data-t="add"></button><button id="clearZip" class="quiet" data-t="remove" hidden></button></div><input type="file" accept=".zip" multiple id="archives" hidden></div>
-<div class="line tools"><div class="actions"><button id="scan" class="primary" data-t="scan"></button><button class="quiet" id="sample" data-t="demo"></button></div><button id="clear" class="quiet" data-t="reset"></button></div>
+<div class="step"><div class="num">1</div><div><b data-t="folder"></b><p class="sub" id="folderHint"></p></div><button type="button" id="pick" data-t="pick"></button><input type="file" multiple webkitdirectory id="files" hidden></div>
+<div class="step"><div class="num">2</div><div><b data-t="zips"></b><p class="sub" id="zipHint"></p></div><div class="actions"><button type="button" id="add" data-t="add"></button><button type="button" id="clearZip" class="quiet" data-t="remove" hidden></button></div><input type="file" accept=".zip" multiple id="archives" hidden></div>
+<div class="line tools"><div class="actions"><button type="button" id="scan" class="primary" data-t="scan"></button><button type="button" class="quiet" id="sample" data-t="demo"></button></div><button type="button" id="clear" class="quiet" data-t="reset"></button></div>
 </section>
 <div id="status" role="status" aria-live="polite"></div>
 <section id="results" hidden>
-<div class="lightrow"><h2 tabindex="-1" id="resultTitle"></h2><button id="export" data-t="csv"></button></div>
+<div class="lightrow"><h2 tabindex="-1" id="resultTitle">Your results</h2><button type="button" id="export" data-t="csv"></button></div>
 <div class="stats" id="stats"></div><p id="warning"></p><p class="sub" id="note"></p>
+<p id="nextStep"></p>
+</section>
+<details id="feedback" hidden>
+<summary data-t="share"></summary>
+<p class="sub" data-t="instructions"></p>
+<div class="answers">
+<label for="outcome"><span data-t="outcomeQ">Result</span><select id="outcome"></select></label>
+<label for="wish"><span data-t="wishQ">Next step</span><select id="wish"></select></label>
+<label for="price"><span data-t="priceQ">Optional price range</span><select id="price"></select></label>
+<label for="source"><span data-t="sourceQ">How you found us</span><select id="source"></select></label>
+</div>
+<div id="countBlock">
+<label class="include" for="includeCounts"><input type="checkbox" id="includeCounts"><span data-t="include">Include counts</span></label>
+<div id="summary" class="mono"></div>
+</div>
+<p><b data-t="preview"></b></p>
+<div id="draft" class="mono" aria-live="polite"></div>
+<p class="sub" data-t="review"></p>
+<button type="button" class="primary" id="openDraft" data-t="openDraft" disabled></button>
+</details>
+<section id="entries" hidden>
 <div class="tabs"><select id="filter" aria-label="Filter"></select><input id="filterName" type="search" autocomplete="off"></div>
 <table><thead><tr><th data-t="path"></th><th data-t="reason"></th><th data-t="date"></th></tr></thead><tbody id="list"></tbody></table>
-<div class="sub" id="pageNote"></div><button id="more" data-t="more"></button>
-<div id="feedback"><b data-t="share"></b><p class="sub" data-t="instructions"></p><div id="summary" class="mono"></div></div>
+<div class="sub" id="pageNote"></div><button type="button" id="more" data-t="more"></button>
 </section>
 <details><summary data-t="faq1"></summary><p data-t="a1"></p></details>
 <details><summary data-t="faq2"></summary><p data-t="a2"></p></details>
@@ -106,15 +135,29 @@ footer{padding-top:24px;padding-bottom:40px}
 const copy={
 tag:['Offline · Read-only · Free beta','离线运行 · 只读 · 免费试用'],
 title:['Did every photo make it out?','解压后，照片都在吗？'],
-intro:['Check your extracted Google Photos folder for missing date records. Add the original Takeout ZIPs to also spot missing files and size differences. Nothing leaves your device.','选择 Google 相册解压目录，查找缺少拍摄时间记录的照片和视频。加选原始 Takeout ZIP，还能查出疑似漏解压、大小不符的文件。所有比对都在本机完成。'],
+intro:['Check your extracted Google Photos folder for missing date records. Add the original Takeout ZIPs to also spot missing paths and size differences. The check runs entirely on this device.','选择 Google 相册解压目录，检查拍摄时间记录。加选原始 Takeout ZIP，还能查出疑似漏解压、大小不符的文件。所有比对都在本机完成。'],
 folder:['Extracted photo folder','解压后的照片目录'],folderTip:['Choose the folder containing the photos, videos and matching JSON files.','请选择包含照片、视频及配套 JSON 的总目录。'],
 pick:['Choose folder','选择文件夹'],zips:['Original ZIP files · Optional','原始 ZIP 压缩包 · 可选'],zipTip:['Select all parts together. Only the archive index is read.','多份 ZIP 请一次选全。只读取压缩包目录信息。'],add:['Select ZIPs','选择 ZIP'],remove:['Remove','移除'],
 scan:['Run check','开始检查'],demo:['Try sample data','查看示例'],reset:['Reset','重置'],csv:['Save local CSV','保存本地 CSV'],path:['File path','文件路径'],reason:['Finding','检查结果'],date:['JSON date · UTC','JSON 时间 · UTC'],more:['Show 50 more','再显示 50 条'],
-share:['Want to share a result?','如何反馈结果？'],instructions:['For feedback in the release discussion, share only the counts below and what surprised you. Keep the CSV private. It contains filenames.','如需在发布页反馈，可选中下方统计摘要，并说明你遇到了什么问题。请勿分享含文件名的 CSV 或私人照片。'],
+share:['Did the check help? Give optional feedback','这次检查有用吗？自愿反馈'],
+instructions:['Choose a result. All other answers are optional. Changes stay here until you open a GitHub draft.','选择一项检查结果，其余问题均可跳过。打开 GitHub 草稿前，选项只保留在本页。'],
+outcomeQ:['What happened with your own files?','检查自己的文件后，结果如何？'],
+wishQ:['What would help you next?','最想解决的下一个问题是什么？'],
+priceQ:['What would you pay once for that feature?','如果买断这项功能，你能接受的价格是？'],
+sourceQ:['How did you find this checker?','你从哪里找到本工具？'],
+include:['Include these exact counts in my draft','把下方具体统计数字附在草稿中'],
+preview:['Draft preview · English','草稿预览 · 英文'],
+review:['Opening sends the preview to GitHub in the link and can save it in browser history. Sign-in is required. Only submit if you want your GitHub name and feedback to be public. Never attach files, paths or screenshots. This is a survey. No purchase or commitment.','打开时会通过链接把预览文字传给 GitHub，浏览记录可能保留该链接。需登录，自行提交后账号名和反馈将公开。请勿附上文件、路径或截图。这只是意向调查，不收费，不代表购买。'],
+openDraft:['Open draft on GitHub','在 GitHub 打开草稿'],
+pickResult:['Choose a result to see the draft.','选择检查结果后即可预览。'],
+rootTip:['First, check the folder level. Select the extracted Google Photos folder with its original subfolders and all corresponding ZIPs. Rerun before treating any file as missing.','先核对目录层级。选择原始结构的 Google 相册解压总目录和全部对应 ZIP，重跑后再判断是否遗漏。'],
+pathTip:['Start with one flagged path. Find it inside the ZIP and extract that item into a separate empty folder. Check for renamed files or folder changes before replacing anything.','先抽查一个标记路径。在 ZIP 内找到该文件，单独解压到新的空目录。检查是否改过文件名或目录，再决定如何处理。'],
+dateTip:['Filter by date finding and compare one file with its JSON and the original photo information. A missing JSON match alone does not mean the photo lost its date.','按日期问题筛选，抽查原片信息及同目录的 JSON。没有匹配到 JSON，不能据此判断照片已丢失拍摄时间。'],
+doneTip:['Open a few photos and videos from different years to check playback and dates. This check cannot verify the contents of each file.','从不同年份各抽几份照片和视频，核对能否打开、播放及日期是否正确。本工具无法验证每个文件的内容。'],
 faq1:['What does this check?','会检查哪些内容？'],a1:['Use a full extraction that preserves the folder structure. The ZIP comparison uses relative paths and uncompressed sizes for supported media. Matching sizes do not prove intact content. No checksums, EXIF reading, repairs or deletion. Keep your originals and backups.','请完整解压并保留原目录结构。ZIP 比对依据为支持的媒体的相对路径和解压大小。大小相同不能证明文件完好。本工具不做校验和验证，不读 EXIF，不修复或删除文件，请保留原件和备份。'],
 faq2:['How are dates matched?','如何匹配日期？'],a2:['We look for a matching JSON file in the same folder, using its name or title and photoTakenTime.timestamp. An edited copy may have a possible date from the original. Review these hints yourself. Missing JSON does not mean the media has no date. Ambiguous matches stay flagged.','检查同一目录内 JSON 文件名或 title 对应的 photoTakenTime.timestamp。编辑副本可能显示原片的候选时间，需自行核对。缺少 JSON 不等于原文件没有日期。多个匹配会标记待核。'],
 faq3:['Privacy and limits','隐私与范围'],a3:['Your browser may call folder selection an upload. This page works offline, sends no files and stores no results. It reads names, sizes, ZIP indexes and JSON up to 2 MiB each. JPEG, HEIC, PNG, WebP, RAW, MP4, MOV and other common formats are counted. Unsupported items are counted separately. Use a desktop browser. ZIPs must be independent, unencrypted and use UTF-8 or ASCII names.','浏览器可能将选择目录称为上传。本页可断网使用，不发送文件，不留存结果。仅读取名称、大小、ZIP 目录及每份不超过 2 MiB 的 JSON。支持 JPEG、HEIC、PNG、WebP、RAW、MP4、MOV 等常见格式，其他文件单独计数。请使用桌面浏览器和独立、未加密且文件名为 UTF-8 或 ASCII 的 ZIP。'],
-foot:['Takeout Check · 0.1 beta · Independent tool, unaffiliated with Google.','Takeout Check · 0.1 测试版 · 独立工具，与 Google 无隶属关系。'],
+foot:['Takeout Check · 0.2 beta · Independent tool, unaffiliated with Google.','Takeout Check · 0.2 测试版 · 独立工具，与 Google 无隶属关系。'],
 files:['files selected','个文件已选择'],parts:['ZIP files selected','份 ZIP 已选择'],choose:['Choose an extracted folder first, or try the sample.','请先选择解压目录，或查看示例。'],busy:['Checking locally…','正在本机检查…'],unsupported:['This browser cannot select folders. Try a desktop browser.','当前浏览器无法选择目录，请更换桌面浏览器。'],
 badZip:['ZIP index unreadable or unsupported. Try independent ZIPs with UTF-8 names and indexes up to 128 MiB each. Remove ZIPs for a dates-only check.','ZIP 目录不可读或格式不支持。请选择文件名为 UTF-8、单个目录索引不超过 128 MiB 的独立 ZIP。也可移除 ZIP 后只检查日期。'],
 badRead:['Could not finish. Check file access and reselect the folder.','检查中断，请确认文件可访问后重选目录。'],
@@ -297,21 +340,70 @@ function exampleData() {
   const zip=new Blob([Uint8Array.from(atob('UEsDBBQAAAAAAGG3m12j4OObBAAAAAQAAAAqAAAAVGFrZW91dC9Hb29nbGUgUGhvdG9zL0xha2UgJiBTa3kvQXByaWwuanBnMTIzNFBLAwQUAAAAAABht5tdo+DjmwQAAAAEAAAAMQAAAFRha2VvdXQvR29vZ2xlIFBob3Rvcy9MYWtlICYgU2t5L0FwcmlsLWVkaXRlZC5qcGcxMjM0UEsDBBQAAAAAAGG3m12j4OObBAAAAAQAAAAtAAAAVGFrZW91dC9Hb29nbGUgUGhvdG9zL0xha2UgJiBTa3kvTW9ybmluZy5oZWljMTIzNFBLAwQUAAAAAABht5tdo+DjmwQAAAAEAAAAKgAAAFRha2VvdXQvR29vZ2xlIFBob3Rvcy9MYWtlICYgU2t5L0theWFrLm1wNDEyMzRQSwMEFAAAAAAAYbebXaPg45sEAAAABAAAACsAAABUYWtlb3V0L0dvb2dsZSBQaG90b3MvTGFrZSAmIFNreS9DbG91ZHMucG5nMTIzNFBLAwQUAAAAAABht5tdo+DjmwQAAAAEAAAAKgAAAFRha2VvdXQvR29vZ2xlIFBob3Rvcy9MYWtlICYgU2t5L1RyYWlsLmpwZzEyMzRQSwMEFAAAAAAAYbebXaPg45sEAAAABAAAACoAAABUYWtlb3V0L0dvb2dsZSBQaG90b3MvTGFrZSAmIFNreS9DYW5vZS5tb3YxMjM0UEsDBBQAAAAAAGG3m12j4OObBAAAAAQAAAAqAAAAVGFrZW91dC9Hb29nbGUgUGhvdG9zL0xha2UgJiBTa3kvQmlyY2guanBnMTIzNFBLAQIUABQAAAAAAGG3m12j4OObBAAAAAQAAAAqAAAAAAAAAAAAAACAAQAAAABUYWtlb3V0L0dvb2dsZSBQaG90b3MvTGFrZSAmIFNreS9BcHJpbC5qcGdQSwECFAAUAAAAAABht5tdo+DjmwQAAAAEAAAAMQAAAAAAAAAAAAAAgAFMAAAAVGFrZW91dC9Hb29nbGUgUGhvdG9zL0xha2UgJiBTa3kvQXByaWwtZWRpdGVkLmpwZ1BLAQIUABQAAAAAAGG3m12j4OObBAAAAAQAAAAtAAAAAAAAAAAAAACAAZ8AAABUYWtlb3V0L0dvb2dsZSBQaG90b3MvTGFrZSAmIFNreS9Nb3JuaW5nLmhlaWNQSwECFAAUAAAAAABht5tdo+DjmwQAAAAEAAAAKgAAAAAAAAAAAAAAgAHuAAAAVGFrZW91dC9Hb29nbGUgUGhvdG9zL0xha2UgJiBTa3kvS2F5YWsubXA0UEsBAhQAFAAAAAAAYbebXaPg45sEAAAABAAAACsAAAAAAAAAAAAAAIABOgEAAFRha2VvdXQvR29vZ2xlIFBob3Rvcy9MYWtlICYgU2t5L0Nsb3Vkcy5wbmdQSwECFAAUAAAAAABht5tdo+DjmwQAAAAEAAAAKgAAAAAAAAAAAAAAgAGHAQAAVGFrZW91dC9Hb29nbGUgUGhvdG9zL0xha2UgJiBTa3kvVHJhaWwuanBnUEsBAhQAFAAAAAAAYbebXaPg45sEAAAABAAAACoAAAAAAAAAAAAAAIAB0wEAAFRha2VvdXQvR29vZ2xlIFBob3Rvcy9MYWtlICYgU2t5L0Nhbm9lLm1vdlBLAQIUABQAAAAAAGG3m12j4OObBAAAAAQAAAAqAAAAAAAAAAAAAACAAR8CAABUYWtlb3V0L0dvb2dsZSBQaG90b3MvTGFrZSAmIFNreS9CaXJjaC5qcGdQSwUGAAAAAAgACADLAgAAawIAAAAA'),c=>c.charCodeAt(0))]);
   return [files,[zip]];
 }
+const choices={
+  outcome:[['Choose a result','请选择结果'],['I verified a discrepancy','我确认存在差异'],['Helped me check my export','帮我核对了导出结果'],['I need help interpreting results','不知道如何处理结果'],['A finding looks incorrect','结果可能有误'],['I could not finish','未能完成检查']],
+  wish:[['Skip','跳过'],['Recover missing files from ZIPs','从 ZIP 找回未解压的文件'],['Restore dates on copies','在副本中恢复拍摄日期'],['Resolve duplicate paths','处理重复路径'],['Prepare for migration','迁移前整理'],['Make large checks easier','改善大型图库检查'],['No further action','无需其他功能']],
+  price:[['Skip','跳过'],['Free only','只考虑免费'],['Under US$10','低于 10 美元'],['US$10 to under US$20','10 至不足 20 美元'],['US$20 or more','20 美元及以上'],['Unsure','还不确定']],
+  source:[['Skip','跳过'],['Search engine','搜索引擎'],['GitHub','GitHub'],['Community or forum','社区或论坛'],['Guide or article','教程或文章'],['Personal recommendation','他人推荐'],['Other','其他']]
+};
+function draftText(values,counts,problem){
+  if(!choices.outcome[values.outcome]||!values.outcome)return '';
+  const lines=['Takeout Check 0.2 | '+problem];
+  const keys={outcome:'Result',wish:'Next step',price:'One-time budget (survey only)',source:'Discovered via'};
+  for(const key of Object.keys(keys)){
+    const n=values[key];
+    if(Number.isInteger(n)&&n>0&&n<choices[key].length)lines.push(keys[key]+': '+choices[key][n][0]);
+  }
+  if(counts)lines.push(counts);
+  return lines.join('\n');
+}
 const $=id=>document.getElementById(id);
 let lang=navigator.language.startsWith('zh')?1:0;
 let report=null,demo=false,shown=50,busy=false,status='';
+let problem='';
 const t=k=>copy[k][lang];
+function feedbackOptions(){
+  for(const [id,items] of Object.entries(choices)){
+    const prior=$(id).value;
+    $(id).replaceChildren(...items.map((names,i)=>new Option(names[lang],String(i))));
+    $(id).value=prior||'0';
+  }
+}
+function updateDraft(){
+  const values=Object.fromEntries(Object.keys(choices).map(k=>[k,Number($(k).value)]));
+  const text=!demo&&problem?draftText(values,report&&$('includeCounts').checked?$('summary').textContent:'',problem):'';
+  $('draft').textContent=text||t('pickResult');
+  $('openDraft').disabled=!text;
+  return text;
+}
+function offerFeedback(mode){
+  problem=mode;
+  $('feedback').hidden=!mode;
+  $('countBlock').hidden=!report;
+  if(!report&&mode)$('outcome').value='5';
+  $('outcome').disabled=!report;
+  updateDraft();
+}
+for(const k of [...Object.keys(choices),'includeCounts'])$(k).onchange=updateDraft;
+$('openDraft').onclick=()=>{
+  const text=updateDraft();
+  if(!text)return;
+  const target=new URL('https://github.com/david99inlinz-ai/takeout-check/issues/new');
+  target.searchParams.set('title','[Feedback] '+(report?'Export check':'Unable to finish'));
+  target.searchParams.set('body',text+'\n\nOptional: What did you check manually? Leave out names, paths, screenshots and attachments.');
+  window.open(target.href,'_blank','noopener,noreferrer');
+};
 function translate(){
   document.documentElement.lang=lang?'zh-CN':'en';
   $('lang').textContent=lang?'English':'简体中文';
-  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
+  document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t)});
   $('filterName').setAttribute('aria-label',t('search'));
   $('filterName').placeholder=t('search');
   $('filter').setAttribute('aria-label',t('label'));
   const prior=$('filter').value;
   $('filter').replaceChildren(...['all','attention','missing','size','extra','duplicate','no','edited','invalid','conflict','ok'].map(k=>new Option(t(k),k)));
   $('filter').value=prior||'all';
-  hints();notice(status);if(report) showReport();
+  feedbackOptions();hints();notice(status);if(report)showReport();else updateDraft();
 }
 function hints(){
   const f=$('files').files.length,z=$('archives').files.length;
@@ -326,6 +418,9 @@ function notice(key){
 }
 function resetReport(){
   report=null;demo=false;
+  $('entries').hidden=true;$('feedback').open=false;$('includeCounts').checked=false;
+  for(const k of Object.keys(choices))$(k).value='0';
+  offerFeedback('');
   $('results').hidden=true;$('list').replaceChildren();$('summary').textContent='';
   $('filter').value='all';$('filterName').value='';shown=50;
   notice('');hints();
@@ -337,7 +432,7 @@ function showReport(){
   const r=report, compare=r.compared&&r.orig>0;
   $('results').hidden=false;
   $('resultTitle').textContent=t(demo?'sample':'report');
-  $('feedback').hidden=demo;
+  $('entries').hidden=false;
   const stats=$('stats');stats.replaceChildren();
   for(const [key,value,flag] of [['photos',r.media,false],['needs',r.needs,r.needs>0],['miss',compare?r.missing:'—',r.missing>0],['sizes',compare?r.size:'—',r.size>0]]){
     const card=node('div','','stat'+(flag?' attn':''));
@@ -353,8 +448,12 @@ function showReport(){
   const counts=[['other',r.other],['readErrors',r.readErrors]];
   if(r.compared) counts.unshift(['orig',r.orig],['matches',r.matches],['dups',r.duplicates],['extra',r.extra],['archivesOther',r.archivesOther]);
   $('note').textContent=counts.map(([k,n])=>t(k)+' '+n).join('   ·   ');
-  $('summary').textContent=demo?'':'Takeout Check 0.1 | media '+r.media+' | date review '+r.needs+' | JSON read errors '+r.readErrors+
+  const next=!r.media||(r.compared&&(!r.orig||!r.matches&&!r.size))?'rootTip':
+    r.missing||r.size||r.duplicates||r.extra?'pathTip':r.needs||r.readErrors?'dateTip':'doneTip';
+  $('nextStep').textContent=t(next);
+  $('summary').textContent=demo?'':'Takeout Check 0.2 | media '+r.media+' | date review '+r.needs+' | JSON read errors '+r.readErrors+
     (r.compared?' | ZIP media '+r.orig+' | matched '+r.matches+' | missing '+r.missing+' | size differences '+r.size+' | ambiguous paths '+r.duplicates+' | folder only '+r.extra:' | ZIP not compared');
+  offerFeedback(demo?'':!r.media?'No supported folder media':r.compared?'Folder and ZIP check':'Folder only');
   $('export').disabled=!r.out.length;
   renderTable();
 }
@@ -377,14 +476,14 @@ async function run(useDemo){
   if(!useDemo&&!$('files').files.length){notice('choose');return}
   busy=true;demo=useDemo;notice('busy');
   const locks=['scan','sample','pick','clear','add','clearZip','lang'];
-  locks.forEach(k=>$(k).disabled=true);
+  locks.forEach(k=>{$(k).disabled=true});
   try{
     const [files,zips]=useDemo?exampleData():[$('files').files,$('archives').files];
     report=await inspect(files,zips,(n,total)=>{$('status').textContent=t('busy')+' '+n+' / '+total+' JSON'});
     showReport();notice(useDemo?'demoStatus':'local');$('resultTitle').focus({preventScroll:true});
     $('status').scrollIntoView({block:'nearest'});
-  }catch(e){report=null;$('results').hidden=true;notice(e.message==='badZip'?'badZip':'badRead')}
-  finally{busy=false;locks.forEach(k=>$(k).disabled=false)}
+  }catch(e){report=null;$('results').hidden=true;$('entries').hidden=true;notice(e.message==='badZip'?'badZip':'badRead');offerFeedback(useDemo?'':status==='badZip'?'ZIP read error':'Read error')}
+  finally{busy=false;locks.forEach(k=>{$(k).disabled=false})}
 }
 $('pick').onclick=()=>{if('webkitdirectory' in $('files')) $('files').click();else notice('unsupported')};
 $('add').onclick=()=>$('archives').click();
