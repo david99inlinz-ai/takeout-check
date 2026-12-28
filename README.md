@@ -1,6 +1,18 @@
-# Takeout Check for Google Photos
+# Takeout Check · Google Photos ZIP and JSON checker
 
 **Did everything unpack from Google Takeout?** Compare the extracted folder with the original ZIPs before importing into a NAS, Immich or Apple Photos. Check the capture dates in matching JSON files. Runs locally in your browser, with no uploads, installation or sign-up.
+
+[Open Takeout Check](https://takeout-check.oaken-thyme-8003.chatgpt.site/) · [Deutsch](https://takeout-check.oaken-thyme-8003.chatgpt.site/de) · [简体中文](https://takeout-check.oaken-thyme-8003.chatgpt.site/zh)
+
+## What can you check?
+
+| What you have | Where to start |
+| --- | --- |
+| Original Google Takeout ZIPs and their extracted Google Photos folder | [Look for files missed during extraction](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-takeout-missing-photos). Compare album paths and uncompressed sizes. Optional CRC-32 can flag changes even when sizes match. |
+| An extracted folder with photos and JSON sidecars | [Check a numbered filename or an edited copy](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-takeout-json-sidecar-matching). See six tested examples, including two competing dates. |
+| Fewer photos in Immich after a Google Photos import | [Trace one missing photo through the ZIP and folder](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-photos-immich-import-missing-files). Check the import log separately. This tool never connects to Immich. |
+
+If you only have ZIPs, unpack a copy first. Keep the originals. Takeout Check cannot recover deleted cloud photos, remove duplicates, write EXIF or import files.
 
 **Try the built-in example without selecting any personal files.**
 
@@ -47,8 +59,11 @@ The tool never changes originals. It does not repair or extract files, check the
 
 **Limits.** Use unpacked folders with their original structure. For comparison, choose standalone unencrypted ZIP or ZIP64 archives with ASCII or UTF-8 filenames. Each index is limited to 128 MiB and 500,000 entries, with up to 500,000 media entries across the ZIP selection. Hardware and browser memory may impose lower limits. Unsupported formats are outside the comparison. Dates are displayed in UTC. Filename matching is case-sensitive. Edited-name detection covers some common suffixes only.
 
-## Migration guides
+## Google Takeout troubleshooting guides
 
+- [Missing files after an Immich import](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-photos-immich-import-missing-files) · [Immich 导入后照片变少](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-photos-immich-import-missing-files-zh) · [Fehlende Bilder nach dem Immich-Import](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-photos-immich-import-missing-files-de)
+- [Match Google Takeout JSON sidecars and numbered copies](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-takeout-json-sidecar-matching) · [照片与 JSON 文件名配对实测](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-takeout-json-sidecar-matching-zh) · [JSON-Dateien und nummerierte Kopien zuordnen](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-takeout-json-sidecar-matching-de)
+- [Resolve filename conflicts across multiple ZIPs](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-takeout-multiple-zip-files) · [多个 ZIP 解压提示重名](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-takeout-multiple-zip-files-zh) · [Gleiche Dateinamen in mehreren ZIPs](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-takeout-multiple-zip-files-de)
 - [Are photos missing after unpacking Google Takeout?](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-takeout-missing-photos) · [Google 相册解压后少了照片，怎么查？](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-takeout-missing-photos-zh) · [Fehlende Fotos finden](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-takeout-missing-photos-de)
 - [Why do Google Photos dates look wrong after export?](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-photos-wrong-dates-json) · [Google 相册导出后日期乱了，怎么核对 JSON？](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-photos-wrong-dates-json-zh) · [Aufnahmedatum prüfen](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-photos-wrong-dates-json-de)
 - [Moving Google Photos to a NAS or Apple Photos](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-photos-to-nas-checklist) · [迁入群晖 NAS 或 Apple 照片前，先做一次小样本迁移](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-photos-to-nas-checklist-zh) · [Umzug auf NAS oder zu Apple Fotos](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-photos-to-nas-checklist-de)
@@ -63,12 +78,16 @@ Alternatively, [report a problem](https://github.com/david99inlinz-ai/takeout-ch
 
 ## 简体中文
 
+[Google 相册导出检查](https://takeout-check.oaken-thyme-8003.chatgpt.site/zh) · [排查 Immich 导入遗漏](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-photos-immich-import-missing-files-zh) · [照片和 JSON 配对示例](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-takeout-json-sidecar-matching-zh)
+
 [下载单文件试用版](https://github.com/david99inlinz-ai/takeout-check/raw/refs/heads/main/Takeout-Check.html)，保存后用桌面浏览器打开，可断网使用。先点“查看示例”，再选择保留了原始结构的 Google 相册解压目录。可多选原始 ZIP，比对文件路径和大小。默认不读取解压后的媒体内容。勾选内容校验后，会在本机读取路径唯一且大小相符的媒体，和 ZIP 目录里的 CRC-32 比对。它不能证明文件可播放或原始压缩包完好。如果只选择文件夹，就只检查日期记录。
 
 工具只读，不上传照片，不修复文件。路径缺失也可能由重命名或目录层级不同造成。日期待核不等于原始照片没有时间信息。即使全部匹配也请保留原始压缩包和备份。在结果页或读取失败时，可自愿填写反馈，默认不携带统计数字。打开草稿会通过链接把预览文字传给 GitHub，提交后账号与反馈公开。请勿发送照片、文件名、路径、截图或 CSV。价格问题只作调研，不收费。
 
 
 ## Deutsch
+
+[Google Takeout vor dem Immich-Import prüfen](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-photos-immich-import-missing-files-de) · [Fotos und JSON-Dateien zuordnen](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-takeout-json-sidecar-matching-de)
 
 [Prüftool öffnen](https://takeout-check.oaken-thyme-8003.chatgpt.site/Takeout-Check#de) · [Anleitungen auf Deutsch](https://takeout-check.oaken-thyme-8003.chatgpt.site/de#guides) · [HTML-Datei herunterladen](https://github.com/david99inlinz-ai/takeout-check/raw/refs/heads/main/Takeout-Check.html)
 
