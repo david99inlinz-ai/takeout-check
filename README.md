@@ -1,20 +1,36 @@
 # Takeout Check for Google Photos
 
-**[Open the checker](https://takeout-check.oaken-thyme-8003.chatgpt.site/Takeout-Check.html)** · [Getting started](https://takeout-check.oaken-thyme-8003.chatgpt.site/) · [中文使用指南](https://takeout-check.oaken-thyme-8003.chatgpt.site/zh) · [Deutsch](https://takeout-check.oaken-thyme-8003.chatgpt.site/de)
+**Did everything unpack from Google Takeout?** Compare the extracted folder with the original ZIPs before importing into a NAS, Immich or Apple Photos. Check the capture dates in matching JSON files. Runs locally in your browser, with no uploads, installation or sign-up.
 
-**Did your Google Photos export unpack completely?** Compare the original ZIP indexes with your extracted media by relative path and byte size. Check which items have an identifiable capture date in a matching JSON file. For same-size changes, opt in to a local CRC-32 comparison. No installation needed.
+**Try the built-in example without selecting any personal files.**
 
-**[Download Takeout-Check.html](https://github.com/david99inlinz-ai/takeout-check/raw/refs/heads/main/Takeout-Check.html)** · [Inspect the complete source](./Takeout-Check.html) · [Report a result](https://github.com/david99inlinz-ai/takeout-check/issues/new)
+| Open the checker | Choose | Look for |
+| --- | --- | --- |
+| [English](https://takeout-check.oaken-thyme-8003.chatgpt.site/Takeout-Check#en) | **Try sample data** | 1 missing file, 1 size difference, 2 dates to review |
+| [Deutsch](https://takeout-check.oaken-thyme-8003.chatgpt.site/Takeout-Check#de) | **Beispiel ansehen** | 1 fehlende Datei, 1 Größenabweichung, 2 Aufnahmedaten zum Prüfen |
+| [简体中文](https://takeout-check.oaken-thyme-8003.chatgpt.site/Takeout-Check#zh) | **查看示例** | 1 个文件缺失，1 个大小不符，2 个日期待核 |
 
-Free beta 0.3 · English, Deutsch, 简体中文 · Independent of Google
+**[Download the offline HTML](https://github.com/david99inlinz-ai/takeout-check/raw/refs/heads/main/Takeout-Check.html)** · [Inspect the source](./Takeout-Check.html) · [English guide](https://takeout-check.oaken-thyme-8003.chatgpt.site/) · [Deutsche Anleitung](https://takeout-check.oaken-thyme-8003.chatgpt.site/de) · [中文指南](https://takeout-check.oaken-thyme-8003.chatgpt.site/zh)
 
-## Start with the built-in example
+Free beta 0.3 · Independent of Google
 
-1. Download the HTML file. If your browser shows source code, use **Download raw file** on the GitHub file page. Open the saved file in a recent desktop browser. You can disconnect from the internet first.
-2. Click **Try sample data**. The fictional example has 7 extracted media files, 1 missing path, 1 size difference and 2 dates to review. The date count can overlap with the archive comparison.
-3. For your own export, choose the original extracted **Google Photos** folder, with its album subfolders and JSON files. Check the fresh extraction before renaming or reorganizing anything.
-4. Select all independent Takeout ZIP files together and click **Run check**. To compare extracted media against the checksums in the ZIP directory, tick **Check file contents (CRC-32)** first. Large libraries can take longer. Leave this optional input empty for a dates-only check.
-5. Filter the table to investigate a category. **Save local CSV** exports the entire list. Keep the CSV private.
+## What a mismatch looks like
+
+These four rows come from the **fictional example**. The checker found seven extracted media files and eight media entries in the ZIP.
+
+| Example file | Finding | What you can do on a real export |
+| --- | --- | --- |
+| `Canoe.mov` | In the ZIP, missing from the folder | Check the album path. Extract just that item into a separate empty folder. |
+| `Kayak.mp4` | Size differs | Compare the file against its **uncompressed** size in the ZIP. Keep both copies until you know why. |
+| `April-edited.jpg` | Possible date from the original | Check that the edit really belongs to `April.jpg` before relying on that date. |
+| `Clouds.png` | No matching JSON | Check the date in your photo viewer. An image can still have embedded metadata. |
+
+## Check your own export
+
+1. Open the checker in a recent desktop browser, or open the downloaded HTML offline. If GitHub shows source code, use **Download raw file** on the file page.
+2. Choose the untouched **Google Photos** folder with its album subfolders and JSON files. Leave out the ZIPs for a dates-only check.
+3. To check for missing files, select **all independent ZIPs from the same export** and click **Run check**. To catch some changes that leave the file size unchanged, enable **Check file contents (CRC-32)** first.
+4. Filter the results and verify one flagged file by hand. **Save local CSV** exports the entire list. Keep it private.
 
 ## How to interpret the result
 
@@ -33,11 +49,13 @@ The tool never changes originals. It does not repair or extract files, check the
 
 ## Migration guides
 
-- [Are photos missing after unpacking Google Takeout?](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-takeout-missing-photos.html) · [Google 相册解压后少了照片，怎么查？](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-takeout-missing-photos-zh.html)
-- [Why do Google Photos dates look wrong after export?](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-photos-wrong-dates-json.html) · [Google 相册导出后日期乱了，怎么核对 JSON？](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-photos-wrong-dates-json-zh.html)
-- [Moving Google Photos to a NAS or Apple Photos](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-photos-to-nas-checklist.html) · [迁入群晖 NAS 或 Apple 照片前，先做一次小样本迁移](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-photos-to-nas-checklist-zh.html)
+- [Are photos missing after unpacking Google Takeout?](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-takeout-missing-photos) · [Google 相册解压后少了照片，怎么查？](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-takeout-missing-photos-zh) · [Fehlende Fotos finden](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-takeout-missing-photos-de)
+- [Why do Google Photos dates look wrong after export?](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-photos-wrong-dates-json) · [Google 相册导出后日期乱了，怎么核对 JSON？](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-photos-wrong-dates-json-zh) · [Aufnahmedatum prüfen](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-photos-wrong-dates-json-de)
+- [Moving Google Photos to a NAS or Apple Photos](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-photos-to-nas-checklist) · [迁入群晖 NAS 或 Apple 照片前，先做一次小样本迁移](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-photos-to-nas-checklist-zh) · [Umzug auf NAS oder zu Apple Fotos](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-photos-to-nas-checklist-de)
 
 ## Did it help?
+
+Did a manual spot check agree with the result? Knowing whether you tried your own export or just the sample helps us interpret your feedback. You can write in English, German or Chinese. Please keep identifying details private.
 
 After checking your own files, select **Did the check help?** above the file list. Choose a result and preview the draft locally. Counts are off by default. Opening a draft passes the preview to GitHub in a URL that can appear in browser history. Signing in and submitting will make your username and feedback public. The price question is a voluntary survey. Nothing is for sale.
 
