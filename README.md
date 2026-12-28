@@ -59,6 +59,12 @@ The tool never changes originals. It does not repair or extract files, check the
 
 **Limits.** Use unpacked folders with their original structure. For comparison, choose standalone unencrypted ZIP or ZIP64 archives with ASCII or UTF-8 filenames. Each index is limited to 128 MiB and 500,000 entries, with up to 500,000 media entries across the ZIP selection. Hardware and browser memory may impose lower limits. Unsupported formats are outside the comparison. Dates are displayed in UTC. Filename matching is case-sensitive. Edited-name detection covers some common suffixes only.
 
+### Why does CRC-32 match when I see “No matching JSON”?
+
+A photo and its JSON can be in different Google Takeout ZIPs. Takeout Check compares the photo with the ZIP record but looks for dates in the **extracted folder**. In our test, extracting the two files to separate folders gave “CRC-32 matches” and “No matching JSON” for the same photo.
+
+Check the same album path in the other ZIPs from that export. Copy just the photo and its matching JSON into one empty folder, keep both names unchanged and check that folder without ZIPs. In our test the date appeared.
+
 ### Why does a numbered photo show “No matching JSON”?
 
 The two `(1)` suffixes can be misleading. In a test album with `Lake.jpg`, `Lake(1).jpg` and one `Lake.jpg.supplemental-metadata(1).json`, we kept the filenames and timestamp fixed. Changing only the JSON `title` changed which photo got the date in Takeout Check 0.3.
@@ -93,6 +99,12 @@ Alternatively, [report a problem](https://github.com/david99inlinz-ai/takeout-ch
 
 [下载单文件试用版](https://github.com/david99inlinz-ai/takeout-check/raw/refs/heads/main/Takeout-Check.html)，保存后用桌面浏览器打开，可断网使用。先点“查看示例”，再选择保留了原始结构的 Google 相册解压目录。可多选原始 ZIP，比对文件路径和大小。默认不读取解压后的媒体内容。勾选内容校验后，会在本机读取路径唯一且大小相符的媒体，和 ZIP 目录里的 CRC-32 比对。它不能证明文件可播放或原始压缩包完好。如果只选择文件夹，就只检查日期记录。
 
+**为什么显示“内容校验一致”，却“未匹配到 JSON”？**
+
+同一次 Google Takeout 导出的照片和 JSON 可能分在两个 ZIP 里。CRC-32 校验的是照片，工具只在解压目录里找配套的 JSON。实测把两份文件分开解压，就会同时看到这两个结果。
+
+在同批其他 ZIP 的相同相册路径下找找。把这张照片和对应的 JSON 各复制一份到同一个空文件夹，保留原名，只选该文件夹复查。测试样本这时就显示了拍摄日期。
+
 **明明有同编号的 JSON，为什么还显示“未匹配到 JSON”？**
 
 我们在同一测试相册放了两张照片 `Lake.jpg`、`Lake(1).jpg` 和一份 `Lake.jpg.supplemental-metadata(1).json`。文件名和时间戳都不变。JSON 里的 `title` 是 `Lake.jpg` 时，Takeout Check 0.3 只给第一张显示日期。测试中仅把 `title` 换成 `Lake(1).jpg`，日期就只出现在第二张。
@@ -111,6 +123,12 @@ Alternatively, [report a problem](https://github.com/david99inlinz-ai/takeout-ch
 Öffne die heruntergeladene Datei in einem Desktop-Browser. Oben rechts kannst du **Deutsch** wählen. Probiere zuerst „Beispiel ansehen“ aus. Für deine eigenen Dateien wählst du den entpackten Ordner „Google Fotos“ mit allen Alben und JSON-Dateien. Ohne ZIPs prüfst du nur die Aufnahmedaten aus den JSON-Dateien. Die Zeiten werden in UTC angezeigt. Fehlt ein Eintrag, kann das Foto selbst trotzdem ein Datum enthalten.
 
 Wähle alle ZIP-Dateien desselben Exports zusammen aus und klicke auf „Prüfung starten“. Das Tool vergleicht Pfade und Dateigrößen. Um auch Abweichungen bei gleich großen Dateien zu finden, aktiviere „Dateiinhalte prüfen (CRC-32)“. Dabei liest der Browser passende entpackte Dateien lokal und vergleicht ihre Prüfsummen mit dem ZIP-Verzeichnis. Prüfe auffällige Pfade auf Umbenennungen und teste die Wiedergabe. Behalte deine Original-ZIPs und eine separate Sicherung.
+
+**Warum stimmt die Prüfsumme, obwohl „Keine passende JSON-Datei“ erscheint?**
+
+Foto und JSON-Datei können in verschiedenen ZIPs desselben Google-Takeout-Exports liegen. Die CRC-32-Prüfung gilt für das Foto. Das Aufnahmedatum sucht das Tool im entpackten Ordner. In unserem Test lagen die beiden Dateien nach dem Entpacken in getrennten Ordnern. Die Prüfsumme stimmte, aber das Datum fehlte.
+
+Suche in den übrigen ZIPs unter demselben Albumpfad. Kopiere das Foto und die passende JSON-Datei mit ihren ursprünglichen Namen zusammen in einen leeren Ordner. Prüfe nur diesen Ordner ohne ZIPs. In unserem Test erschien dann das Aufnahmedatum.
 
 **Warum erscheint trotz gleicher Nummer „Keine passende JSON-Datei“?**
 
