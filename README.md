@@ -59,6 +59,17 @@ The tool never changes originals. It does not repair or extract files, check the
 
 **Limits.** Use unpacked folders with their original structure. For comparison, choose standalone unencrypted ZIP or ZIP64 archives with ASCII or UTF-8 filenames. Each index is limited to 128 MiB and 500,000 entries, with up to 500,000 media entries across the ZIP selection. Hardware and browser memory may impose lower limits. Unsupported formats are outside the comparison. Dates are displayed in UTC. Filename matching is case-sensitive. Edited-name detection covers some common suffixes only.
 
+### Why does a numbered photo show “No matching JSON”?
+
+The two `(1)` suffixes can be misleading. In a test album with `Lake.jpg`, `Lake(1).jpg` and one `Lake.jpg.supplemental-metadata(1).json`, we kept the filenames and timestamp fixed. Changing only the JSON `title` changed which photo got the date in Takeout Check 0.3.
+
+| JSON `title` | Photo with a date | Photo with no matching JSON |
+| --- | --- | --- |
+| `Lake.jpg` | `Lake.jpg` | `Lake(1).jpg` |
+| `Lake(1).jpg` | `Lake(1).jpg` | `Lake.jpg` |
+
+Before importing into Immich or a NAS, open the JSON locally and compare `title` with both names. Convert `photoTakenTime.timestamp` from Unix seconds to UTC and compare it with a known capture time in the same time zone. If you can’t tell which photo it belongs to, keep the files together and leave their names unchanged. Importers may pair them differently.
+
 ## Google Takeout troubleshooting guides
 
 - [Missing files after an Immich import](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-photos-immich-import-missing-files) · [Immich 导入后照片变少](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-photos-immich-import-missing-files-zh) · [Fehlende Bilder nach dem Immich-Import](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-photos-immich-import-missing-files-de)
@@ -82,6 +93,12 @@ Alternatively, [report a problem](https://github.com/david99inlinz-ai/takeout-ch
 
 [下载单文件试用版](https://github.com/david99inlinz-ai/takeout-check/raw/refs/heads/main/Takeout-Check.html)，保存后用桌面浏览器打开，可断网使用。先点“查看示例”，再选择保留了原始结构的 Google 相册解压目录。可多选原始 ZIP，比对文件路径和大小。默认不读取解压后的媒体内容。勾选内容校验后，会在本机读取路径唯一且大小相符的媒体，和 ZIP 目录里的 CRC-32 比对。它不能证明文件可播放或原始压缩包完好。如果只选择文件夹，就只检查日期记录。
 
+**明明有同编号的 JSON，为什么还显示“未匹配到 JSON”？**
+
+我们在同一测试相册放了两张照片 `Lake.jpg`、`Lake(1).jpg` 和一份 `Lake.jpg.supplemental-metadata(1).json`。文件名和时间戳都不变。JSON 里的 `title` 是 `Lake.jpg` 时，Takeout Check 0.3 只给第一张显示日期。测试中仅把 `title` 换成 `Lake(1).jpg`，日期就只出现在第二张。
+
+导入 Immich 或 NAS 前，先在本机查看 `title`，再把 `photoTakenTime.timestamp`（Unix 秒数）和相机记录的拍摄时间都换算成 UTC 后对照。仅凭编号无法确认归属。拿不准时保留原目录和文件名，导入程序的配对规则可能不同。
+
 工具只读，不上传照片，不修复文件。路径缺失也可能由重命名或目录层级不同造成。日期待核不等于原始照片没有时间信息。即使全部匹配也请保留原始压缩包和备份。在结果页或读取失败时，可自愿填写反馈，默认不携带统计数字。打开草稿会通过链接把预览文字传给 GitHub，提交后账号与反馈公开。请勿发送照片、文件名、路径、截图或 CSV。价格问题只作调研，不收费。
 
 
@@ -94,5 +111,11 @@ Alternatively, [report a problem](https://github.com/david99inlinz-ai/takeout-ch
 Öffne die heruntergeladene Datei in einem Desktop-Browser. Oben rechts kannst du **Deutsch** wählen. Probiere zuerst „Beispiel ansehen“ aus. Für deine eigenen Dateien wählst du den entpackten Ordner „Google Fotos“ mit allen Alben und JSON-Dateien. Ohne ZIPs prüfst du nur die Aufnahmedaten aus den JSON-Dateien. Die Zeiten werden in UTC angezeigt. Fehlt ein Eintrag, kann das Foto selbst trotzdem ein Datum enthalten.
 
 Wähle alle ZIP-Dateien desselben Exports zusammen aus und klicke auf „Prüfung starten“. Das Tool vergleicht Pfade und Dateigrößen. Um auch Abweichungen bei gleich großen Dateien zu finden, aktiviere „Dateiinhalte prüfen (CRC-32)“. Dabei liest der Browser passende entpackte Dateien lokal und vergleicht ihre Prüfsummen mit dem ZIP-Verzeichnis. Prüfe auffällige Pfade auf Umbenennungen und teste die Wiedergabe. Behalte deine Original-ZIPs und eine separate Sicherung.
+
+**Warum erscheint trotz gleicher Nummer „Keine passende JSON-Datei“?**
+
+In unserem Testalbum lagen `Lake.jpg`, `Lake(1).jpg` und eine einzige Datei namens `Lake.jpg.supplemental-metadata(1).json`. Bei `title` = `Lake.jpg` zeigte Takeout Check 0.3 nur für das erste Foto ein Datum an. Mit `title` = `Lake(1).jpg` erhielt nur das zweite Foto ein Datum. Dateinamen und Zeitstempel blieben gleich.
+
+Prüfe vor dem Import in Immich oder auf ein NAS das Feld `title` und vergleiche `photoTakenTime.timestamp` (Unixzeit in Sekunden) mit einer bekannten Aufnahmezeit. Rechne beide Zeiten in UTC um. Berücksichtige dabei die Zeitzone der Kamera. Bleibt die Zuordnung unklar, lass Namen und Ordner unverändert. Das Importprogramm kann andere Regeln verwenden.
 
 Deine Dateien bleiben auf deinem Gerät und werden nicht verändert. Die CSV-Datei enthält private Pfade und verwendet sprachunabhängig dieselben englischen Spaltennamen und Statuscodes. Teile sie nicht. Feedback ist freiwillig. Erst beim Öffnen des Entwurfs auf GitHub wird der Vorschautext übermittelt. Wenn du ihn absendest, werden dein GitHub-Name und dein Feedback öffentlich. Bitte keine Dateien, Pfade oder Screenshots beifügen. Die Preisfrage ist eine unverbindliche Umfrage.
