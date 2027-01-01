@@ -10,6 +10,7 @@
 | --- | --- |
 | Original Google Takeout ZIPs and their extracted Google Photos folder | [Look for files missed during extraction](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-takeout-missing-photos). Compare album paths and uncompressed sizes. Optional CRC-32 can flag changes even when sizes match. |
 | An extracted folder with photos and JSON sidecars | [Check a numbered filename or an edited copy](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-takeout-json-sidecar-matching). See six tested examples, including two competing dates. |
+| All photos present, but dates look wrong | [Swap two JSON dates in the interactive example](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-takeout-photo-date-mismatch). See why a matching media checksum can miss both mistakes. |
 | Fewer photos in Immich after a Google Photos import | [Trace one missing photo through the ZIP and folder](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-photos-immich-import-missing-files). Check the import log separately. This tool never connects to Immich. |
 
 If you only have ZIPs, unpack a copy first. Keep the originals. Takeout Check cannot recover deleted cloud photos, remove duplicates, write EXIF or import files.
@@ -59,6 +60,24 @@ The tool never changes originals. It does not repair or extract files, check the
 
 **Limits.** Use unpacked folders with their original structure. For comparison, choose standalone unencrypted ZIP or ZIP64 archives with ASCII or UTF-8 filenames. Each index is limited to 128 MiB and 500,000 entries, with up to 500,000 media entries across the ZIP selection. Hardware and browser memory may impose lower limits. Unsupported formats are outside the comparison. Dates are displayed in UTC. Filename matching is case-sensitive. Edited-name detection covers some common suffixes only.
 
+### Can both photos pass CRC-32 and still have the wrong dates?
+
+Yes. Two exports can contain different photos at the same path. In our synthetic example both JPEGs are 430 bytes. We swapped only their JSON files and checked each extracted photo against its own original ZIP. Both media checks passed. Both dates were readable. **Neither date belonged to the right photo.**
+
+[Swap the two dates in your browser](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-takeout-photo-date-mismatch) or [download the sample ZIP](https://takeout-check.oaken-thyme-8003.chatgpt.site/takeout-date-pairs.zip). No personal photos needed.
+
+| Source check, in either ZIP order | Original pairs | JSON files swapped |
+| --- | --- | --- |
+| Original JPEGs present | 2/2 | 2/2 |
+| Media CRC-32 matches, checked separately | 2/2 | 2/2 |
+| Photo and UTC time match the known reference | 2/2 | 0/2 |
+
+**On your own export**, keep each series in a separate folder. Check one against its own ZIP. Compare a photo you can date independently with the UTC time the checker displays. Selecting both sample ZIPs together flags a repeated path and skips CRC-32 for that path. Takeout Check 0.3 cannot tell whether a readable JSON date belongs to the photo.
+
+**To reproduce the comparison**, run `python examples/date_pairs.py new-test-folder` from this repository with Python 3.9+ and a destination that does not exist. The [standalone example](examples/date_pairs.py) creates four small ZIPs and an `expected.json` file. It checks each JPEG’s SHA-256 and UTC capture time in both orders. That independent reference is what lets the example detect a swap.
+
+Thanks to [fengmang06-boop](https://github.com/simulot/immich-go/issues/1473#issuecomment-8210464934) for making this test reproducible. We used our own synthetic images and tested the source files only. We did not run the importer.
+
 ### Why does CRC-32 match when I see “No matching JSON”?
 
 A photo and its JSON can be in different Google Takeout ZIPs. Takeout Check compares the photo with the ZIP record but looks for dates in the **extracted folder**. In our test, extracting the two files to separate folders gave “CRC-32 matches” and “No matching JSON” for the same photo.
@@ -95,6 +114,8 @@ Alternatively, [report a problem](https://github.com/david99inlinz-ai/takeout-ch
 
 ## 简体中文
 
+[照片都在，为什么日期错了？](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-takeout-photo-date-mismatch-zh) 交换两份示例 JSON，看看为什么两张照片都能通过 CRC-32，拍摄时间却都配错了。无需上传自己的照片。
+
 [Google 相册导出检查](https://takeout-check.oaken-thyme-8003.chatgpt.site/zh) · [排查 Immich 导入遗漏](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-photos-immich-import-missing-files-zh) · [照片和 JSON 配对示例](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-takeout-json-sidecar-matching-zh)
 
 [下载单文件试用版](https://github.com/david99inlinz-ai/takeout-check/raw/refs/heads/main/Takeout-Check.html)，保存后用桌面浏览器打开，可断网使用。先点“查看示例”，再选择保留了原始结构的 Google 相册解压目录。可多选原始 ZIP，比对文件路径和大小。默认不读取解压后的媒体内容。勾选内容校验后，会在本机读取路径唯一且大小相符的媒体，和 ZIP 目录里的 CRC-32 比对。它不能证明文件可播放或原始压缩包完好。如果只选择文件夹，就只检查日期记录。
@@ -115,6 +136,8 @@ Alternatively, [report a problem](https://github.com/david99inlinz-ai/takeout-ch
 
 
 ## Deutsch
+
+[Beide Fotos sind da. Warum stimmt das Datum nicht?](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-takeout-photo-date-mismatch-de) Tausche zwei JSON-Dateien im Beispiel und prüfe, warum beide Fotos trotz passender CRC-32 das falsche Datum haben können. Eigene Fotos brauchst du dafür nicht.
 
 [Google Takeout vor dem Immich-Import prüfen](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-photos-immich-import-missing-files-de) · [Fotos und JSON-Dateien zuordnen](https://takeout-check.oaken-thyme-8003.chatgpt.site/google-takeout-json-sidecar-matching-de)
 
